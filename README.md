@@ -3,14 +3,14 @@
 
 <div align="center">
 
-# 🎨 CSCommon UX 3.8.1
+# 🎨 CSCommon UX 3.8.2
 
 ### 시티즈: 스카이라인 모드 공용 UI · 디자인 정본
 
 **모드 9개가 같은 모양 · 같은 치수로 그려지게 합니다.**<br>
 색 · 치수 토큰과 버튼 · 입력 칸 · 모달 · 툴바 부품을 한곳에 두고, 모드는 git 서브모듈로 가져다 씁니다.
 
-![UX](https://img.shields.io/badge/UX-3.8.1-2ED4BF?style=for-the-badge)
+![UX](https://img.shields.io/badge/UX-3.8.2-2ED4BF?style=for-the-badge)
 ![License](https://img.shields.io/badge/라이선스-수정·배포%20금지-C62828?style=for-the-badge)
 ![Mods](https://img.shields.io/badge/사용%20모드-9개-5CC8FF?style=for-the-badge)
 
@@ -170,6 +170,15 @@
 ## 📝 변경 내역
 
 <details open>
+<summary><b>UX 3.8.2 변경 (2026-11-29)</b></summary>
+
+- **긴 고르기 목록 스크롤(고침):** `Select` 펼친 목록이 `CSCommonDesign.MenuMaxRows`(8줄) · 화면 남은 자리까지만 보이고 넘치면 휠로 굴림. 목록 위 휠은 목록이 먹어 뒤 창 · 지도가 같이 움직이지 않음 · 열 때 고른 줄이 보이게 시작 · 넘칠 때만 오른쪽 `ScrollBar` 막대. 아래 자리가 모자라면 위 · 아래 중 넓은 쪽으로 폄. `Select35` 도 같은 목록이라 함께 고쳐짐. 시그니처 · 색은 그대로.
+- **목록 막대 끌기(추가):** 펼친 목록의 스크롤 막대를 `ScrollBar.Handle` 로 잡아 끌거나 길을 누를 수 있음(`ScrollArea` 와 같음) — 끄는 동안 줄 누름 · 목록 닫힘 · 뒤 창으로 누름이 새지 않음. 넘칠 때 줄 칸 위아래 여백을 둥근 모서리 깊이(반지름 · 여백으로 계산)로 맞춰, 반쯤 굴린 고른 줄 바탕이 모서리 밖으로 나가지 않음.
+- **판:** 설정 패널 머리 · 켜짐 로그의 CSCommonUX 판을 3.8.2 로.
+
+</details>
+
+<details>
 <summary><b>UX 3.8.1 변경 (2026-11-28)</b></summary>
 
 - **토스트 앞 판 등록(고침):** `Toast35.Flush` 가 그린 자리를 `Draw.Block` 으로 앞 판에 남기고 그 안에서 그림. 토스트 밑에 있던 창 단추 · 목록이 토스트 위 클릭 · 호버를 함께 받던 것을 막음 — 토스트 단추는 그대로 눌림. 시그니처 · 치수 · 색은 그대로.

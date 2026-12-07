@@ -110,6 +110,8 @@ namespace CSCommonUX
         /// <summary>단추를 누르면 이 배로 줄어듦.</summary>
         /// <summary>펼친 목록(CSCommonUX.Select): 줄 높이 · 위아래 여백 · 왼쪽 표시(○ · □) 크기 · 펼치는 초(Modal.Ease) · 나타나는 초(선형).</summary>
         public const float MenuRowH = 40f, MenuPad = 6f, MenuMark = 18f, MenuOpenSeconds = 0.24f, MenuFadeSeconds = 0.16f;
+        /// <summary>펼친 목록이 한 번에 보이는 줄 수(묶음 머리 포함 높이 합으로 자름) — 넘치면 휠로 스크롤.</summary>
+        public const int MenuMaxRows = 8;
         /// <summary>
         /// 토스트: 높이 · 상태 원 · 원 안 그림 · 왼쪽 · 오른쪽(단추 없음 28 · 단추 있음 12) 여백 · 요소 사이 · 글 → 단추 더 띄움 · 단추 높이 · 최대 폭 · 올라오는 거리 · 들어오는 초 · 사라지는 초.
         /// </summary>

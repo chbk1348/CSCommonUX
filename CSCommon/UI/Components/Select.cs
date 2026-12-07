@@ -36,6 +36,12 @@ namespace CSCommonUX
         static readonly List<Rect> itemRects = new();
         static int pressed = -1;
 
+        /// <summary>목록 스크롤(MenuMaxRows 줄 · 화면 자리보다 길 때): 줄이 보이는 칸(바탕 좌표, 밖 줄은 못 누름) · 목표 자리 · 끝 · 열 때 고른 줄로 맞출지.</summary>
+        static Rect menuRows;
+        static float menuScroll, menuMax;
+        static bool menuScrollInit;
+        static readonly int ScrollKey = CSCommonAnim.Key("select", "menu.scroll");
+
         /// <summary>닫히는 중: 닫기 시작한 때(없으면 −1) · 그때 펼친 정도 · 투명도 · 닫히는 칸 · 그 칸을 마지막으로 그린 프레임.</summary>
         static float closeAt = -1f, closeFrom, closeFade;
         static int closingKey, closingSeen;
@@ -77,6 +83,13 @@ namespace CSCommonUX
             var e = Event.current;
             if (e == null) return;
             Vector2 m = e.mousePosition / Draw.S;
+            // 목록 위 휠은 목록만 굴리고 먹음(뒤 창 · 지도가 같이 움직이지 않게 — 접히는 중에도)
+            if (e.type == EventType.ScrollWheel && (openKey != 0 || Closing) && menuRect.Contains(m))
+            {
+                menuScroll = Mathf.Clamp(menuScroll + e.delta.y * ScrollArea.Step, 0f, menuMax);
+                e.Use();
+                return;
+            }
             if (openKey == 0)
             {
                 // 접히는 동안 목록 자리 누름 · 끌기 · 뗌은 여기서 먹음(아래 창 · 지도로 새지 않게, 위로 열린 목록도 같은 자리)
@@ -84,11 +97,14 @@ namespace CSCommonUX
                 return;
             }
             if (itemRects.Count == 0) return;
+            // 막대 잡기 · 끌기 · 뗌(ScrollArea 와 같음): 쓴 누름 · 끌기 · 뗌은 아래 줄 누름 · 닫힘 · 뒤 창으로 안 감. 끄는 동안은 다가가지 않고 바로
+            if (menuMax > 0f && ScrollBar.Handle(menuRows, menuRows.height + menuMax, ref menuScroll) && ScrollBar.Dragging) CSCommonAnim.Set(ScrollKey, Mathf.Clamp(menuScroll, 0f, menuMax));
             if (e.type == EventType.MouseDown && e.button == 0)
             {
                 if (menuRect.Contains(m))
                 {
-                    pressed = itemRects.FindIndex(it => it.Contains(m));
+                    // 스크롤로 줄 칸 밖에 가려진 줄은 못 누름
+                    pressed = menuRows.Contains(m) ? itemRects.FindIndex(it => it.Contains(m)) : -1;
                     if (pressed < 0) pressed = -2; // 판 여백 — 쓰기만
                     e.Use();
                 }
@@ -100,7 +116,7 @@ namespace CSCommonUX
                 int i = pressed;
                 pressed = -1;
                 e.Use();
-                if (i >= 0 && i < itemRects.Count && itemRects[i].Contains(m))
+                if (i >= 0 && i < itemRects.Count && itemRects[i].Contains(m) && menuRows.Contains(m))
                 {
                     var pick = openPick;
                     if (openOn == null) BeginClose();
@@ -159,6 +175,7 @@ namespace CSCommonUX
                 itemRects.Clear();
                 pressed = -1;
                 openAt = Time.unscaledTime;
+                menuScrollInit = true;
                 open = true;
             }
             if (open)
@@ -208,12 +225,35 @@ namespace CSCommonUX
             bool many = openOn != null;
             // 묶음 머리: 첫 묶음은 머리 줄만, 다음 묶음부터 위 구분선 + 4
             float HeadAt(int i) => openHeads != null && i < openHeads.Length && !string.IsNullOrEmpty(openHeads[i]) ? CSCommonDesign.MenuHeadH + (i > 0 ? 4f : 0f) : 0f;
-            float body = 0f;
-            for (int i = 0; i < openItems.Length; i++) body += HeadAt(i) + row;
-            var menu = new Rect(openRect.x, openRect.yMax + MenuGap, Mathf.Max(openRect.width, MenuMinW), pad * 2f + body);
-            bool above = menu.yMax > Draw.Height - 8f;
-            if (above) menu.y = openRect.y - MenuGap - menu.height;
+            float body = 0f, curY = -1f;
+            for (int i = 0; i < openItems.Length; i++)
+            {
+                body += HeadAt(i);
+                if (i == openCur) curY = body;
+                body += row;
+            }
+            // 보이는 높이 = 본문 · MenuMaxRows 줄 · 화면 남은 자리(위아래 8 여백) 중 작은 값. 아래 자리가 모자라면 위 · 아래 중 넓은 쪽으로 폄(한 줄은 남김)
+            // 넘치면 줄 칸 위아래 여백 = 둥근 모서리가 줄 폭(pad)까지 들어오는 깊이(반지름 · pad 로 계산, 24 · 6 → 9) — 반쯤 굴린 고른 줄 바탕이 모서리 밖으로 안 나가게
+            float edge = Mathf.Ceil(MenuRadius - Mathf.Sqrt(MenuRadius * MenuRadius - (MenuRadius - pad) * (MenuRadius - pad)));
+            float full = pad * 2f + body, cap = CSCommonDesign.MenuMaxRows * row, h = Mathf.Min(full, body > cap ? edge * 2f + cap : full);
+            float roomDown = Draw.Height - 8f - (openRect.yMax + MenuGap), roomUp = openRect.y - MenuGap - 8f;
+            bool above = h > roomDown && roomUp > roomDown;
+            h = Mathf.Max(Mathf.Min(full, edge * 2f + row), Mathf.Min(h, above ? roomUp : roomDown));
+            var menu = new Rect(openRect.x, above ? openRect.y - MenuGap - h : openRect.yMax + MenuGap, Mathf.Max(openRect.width, MenuMinW), h);
             menuRect = menu;
+            float inset = h < full ? edge : pad;
+            var rows = new Rect(menu.x, menu.y + inset, menu.width, Mathf.Max(0f, h - inset * 2f));
+            menuRows = rows;
+            menuMax = Mathf.Max(0f, body - rows.height);
+            if (live && menuScrollInit)
+            {
+                // 열 때 고른 줄이 가운데쯤 보이게(없으면 맨 위) — 다가가지 않고 바로
+                menuScroll = curY >= 0f ? Mathf.Clamp(curY + row * 0.5f - rows.height * 0.5f, 0f, menuMax) : 0f;
+                CSCommonAnim.Set(ScrollKey, menuScroll);
+                menuScrollInit = false;
+            }
+            menuScroll = Mathf.Clamp(menuScroll, 0f, menuMax);
+            float sc = Mathf.Round(Mathf.Clamp(CSCommonAnim.Smooth(ScrollKey, menuScroll, ScrollArea.SmoothRate), 0f, menuMax));
             if (live) itemRects.Clear();
             // 칸 쪽에서 펼쳐짐(아래로 열면 위부터, 위로 열면 아래부터 보임) — 1px 선이 잘리지 않게 바깥 1 을 더 둠
             float sh = Mathf.Round((menu.height + 2f) * shown);
@@ -227,8 +267,10 @@ namespace CSCommonUX
                 Draw.Round(menu, Look.MenuSurface, MenuRadius);
                 Draw.RoundOutline(menu, Look.MenuLine, MenuRadius);
             }
+            // 줄은 위아래 여백 안쪽 칸으로 한 번 더 자름(스크롤된 줄이 둥근 끝 · 테두리에 안 걸치게, 밖 줄은 Draw.Button 도 안 받음)
+            Draw.BeginClip(rows, rows.position);
             int picked = -1;
-            float iy = menu.y + pad;
+            float iy = rows.y - sc;
             for (int i = 0; i < openItems.Length; i++)
             {
                 float hh = HeadAt(i);
@@ -242,7 +284,8 @@ namespace CSCommonUX
                 if (live) itemRects.Add(it);
                 iy += row;
                 bool on = many ? i < openOn.Length && openOn[i] : i == openCur;
-                int k = Look.Key(it, "select.row", openItems[i]);
+                // 애니 열쇠는 스크롤 전 자리(굴려도 고른 줄 · 누름 애니가 새로 시작하지 않게)
+                int k = Look.Key(new Rect(it.x, it.y + sc, it.width, it.height), "select.row", openItems[i]);
                 float onT = CSCommonAnim.Toward(k, on ? 1f : 0f, 1f / Tabs.FadeSeconds);
                 float pr = Look.Press(k ^ 0x51ed270b, it, live);
                 if (Draw.Repaint)
@@ -260,6 +303,9 @@ namespace CSCommonUX
                 }
                 if (live && picked < 0 && Draw.Button(it)) picked = i;
             }
+            Draw.EndClip();
+            // 넘칠 때만 오른쪽 얇은 막대(ScrollBar 그림 · 색 그대로, 줄 칸 기준 — 끝 = menuMax)
+            ScrollBar.Paint(rows, rows.height + menuMax, sc);
             Draw.EndClip();
             Draw.Opacity = opacity;
             if (!live) return;
