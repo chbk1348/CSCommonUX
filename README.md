@@ -3,14 +3,14 @@
 
 <div align="center">
 
-# 🎨 CSCommon UX 3.8.2
+# 🎨 CSCommon UX 3.8.3
 
 ### 시티즈: 스카이라인 모드 공용 UI · 디자인 정본
 
 **모드 9개가 같은 모양 · 같은 치수로 그려지게 합니다.**<br>
 색 · 치수 토큰과 버튼 · 입력 칸 · 모달 · 툴바 부품을 한곳에 두고, 모드는 git 서브모듈로 가져다 씁니다.
 
-![UX](https://img.shields.io/badge/UX-3.8.2-2ED4BF?style=for-the-badge)
+![UX](https://img.shields.io/badge/UX-3.8.3-2ED4BF?style=for-the-badge)
 ![License](https://img.shields.io/badge/라이선스-수정·배포%20금지-C62828?style=for-the-badge)
 ![Mods](https://img.shields.io/badge/사용%20모드-9개-5CC8FF?style=for-the-badge)
 
@@ -70,7 +70,6 @@
 | 거버넌스(정치) | 개인 사용 / 비공개 |
 | 환경음 조절기 | 개인 사용 / 비공개 |
 | 모드 허브(Yuki Mod Box) | 개인 사용 / 비공개 |
-| 프로야구 리그 | 공개 저장소 · 열람만 ([CS-Baseball-Mod](https://github.com/chbk1348/CS-Baseball-Mod)) |
 
 ---
 
@@ -170,6 +169,14 @@
 ## 📝 변경 내역
 
 <details open>
+<summary><b>UX 3.8.3 변경 (2026-12-20)</b></summary>
+
+- **폐기한 모드 토큰 정리(지움):** 프로야구 리그 · 콘서트 모드를 그만 만들어 그 모드만 쓰던 값을 뺌 — 팔레트 `CSCommonPalette.Green`(야구 초록), 팀 · 볼카운트 색 `Pal.Ball*`, 공연 · 예매 사이트 · 의향서 색 `Pal.Concert*` · `Pal.Site*` · `Pal.Letter*`, 야구 화면 치수(`CSCommonDesign` 의 일정 · 경기 · 기록 · 알림 칸 — 거버넌스 · 대중교통이 쓰는 `TableRowH` · `CompareRowH` · `CrowdChartH` · `SettingRowH` 는 같은 값으로 남김), 공연 그림 부품 `Concert`. 다른 모드가 쓰던 이름은 없음(팬챗 색 `Pal.Chat*` 은 F1 · 거버넌스가 써서 그대로).
+- **판:** 설정 패널 머리 · 켜짐 로그의 CSCommonUX 판을 3.8.3 으로.
+
+</details>
+
+<details>
 <summary><b>UX 3.8.2 변경 (2026-11-29)</b></summary>
 
 - **긴 고르기 목록 스크롤(고침):** `Select` 펼친 목록이 `CSCommonDesign.MenuMaxRows`(8줄) · 화면 남은 자리까지만 보이고 넘치면 휠로 굴림. 목록 위 휠은 목록이 먹어 뒤 창 · 지도가 같이 움직이지 않음 · 열 때 고른 줄이 보이게 시작 · 넘칠 때만 오른쪽 `ScrollBar` 막대. 아래 자리가 모자라면 위 · 아래 중 넓은 쪽으로 폄. `Select35` 도 같은 목록이라 함께 고쳐짐. 시그니처 · 색은 그대로.

@@ -174,16 +174,6 @@ namespace CSCommonUX
         public static Color OlympicBlue = Draw.Hex("#0081C8");
         /// <summary>메달 점(금 · 은 · 동 — 메달 순위 머리 · 우리 메달 줄). 테마와 상관없는 뜻 색.</summary>
         public static Color MedalGold = Draw.Hex("#D9A92B"), MedalSilver = Draw.Hex("#A8AFB8"), MedalBronze = Draw.Hex("#C2834A");
-        /// <summary>
-        /// 프로야구 리그 팀 색(시안 팀 막대 · 테마와 상관없는 뜻 색): 펠리컨스 하늘 · 팰컨스 빨강 · 볼츠 노랑 · 레이븐스 보라 · 코메츠 청록 · 머스탱스 주황 · 웨일스 검정 ·
-        /// 오터스 초록 · 스톰즈 갈색 · 아이언스 회색 · 돌핀스 남색(시안 홈팀 설정 '남색') · 그리폰스 자주(NPB 12팀만). BallTeams = 팀 번호 차례.
-        /// </summary>
-        public static Color BallPelicans = Draw.Hex("#4FA3E0"), BallFalcons = Draw.Hex("#E0564F"), BallBolts = Draw.Hex("#F2B33D"), BallRavens = Draw.Hex("#8E7CC3");
-        public static Color BallComets = Draw.Hex("#3FBFA8"), BallMustangs = Draw.Hex("#D9774A"), BallWhales = Draw.Hex("#2B2F36"), BallOtters = Draw.Hex("#6FA86B");
-        public static Color BallStorms = Draw.Hex("#A0764A"), BallIrons = Draw.Hex("#5F6368"), BallDolphins = Draw.Hex("#2F4F8F"), BallGriffons = Draw.Hex("#B5478A");
-        public static readonly Color[] BallTeams = { BallPelicans, BallFalcons, BallBolts, BallRavens, BallComets, BallMustangs, BallWhales, BallOtters, BallStorms, BallIrons, BallDolphins, BallGriffons };
-        /// <summary>프로야구 볼카운트 점(시안 GameLive): 스트라이크 노랑 · 아웃 빨강(볼 = Pal.Primary 초록).</summary>
-        public static Color BallStrike = Draw.Hex("#E3A008"), BallOut = Draw.Hex("#D93A2F");
         /// <summary>팬챗(시민 커뮤니티): 보라(인플루언서 인증) · 분홍 · 하늘 · 라임 — 시민 아바타 색은 ChatAvatars 에서 이름 해시로 고름.</summary>
         public static Color ChatViolet = Draw.Hex("#A78BFA"), ChatPink = Draw.Hex("#F472B6"), ChatSky = Draw.Hex("#7DD3FC"), ChatLime = Draw.Hex("#A3E635");
         public static readonly Color[] ChatAvatars = { Teal, Ok, ChatViolet, Warn, ChatPink, Yellow, Green, ChatSky, ChatLime };
@@ -209,20 +199,6 @@ namespace CSCommonUX
         public static Color BoardCtcBg = Draw.Hex("#05070A"), BoardCtcTrack = Draw.Hex("#D9DEE6"), BoardCtcBusy = Draw.Hex("#FF4A3F"), BoardCtcRoute = Draw.Hex("#3DDC84"), BoardCtcTick = Draw.Hex("#5B6672"), BoardCtcStation = Draw.Hex("#5AA9E6"), BoardCtcStationInk = Draw.Hex("#BFE0FF");
         /// <summary>기차 신호기(Board.Signal · 대중교통 캔버스 TrainSignals): 녹 · 황 · 적 등 · 꺼진 등 · 몸통 · 몸통 1px 테 · 기둥 · 발.</summary>
         public static Color SignalGreen = Draw.Hex("#3DDC84"), SignalYellow = Draw.Hex("#FFC233"), SignalRed = Draw.Hex("#FF5A52"), SignalOff = Draw.Hex("#262A32"), SignalHousing = Draw.Hex("#0A0B0D"), SignalRing = new(1f, 1f, 1f, 0.22f), SignalMast = Draw.Hex("#C9CFD8");
-        /// <summary>공연 장면(Concert · 콘서트 확장판 캔버스): 밤 무대 바탕 · 트러스 · 조명 기구 · LED 화면 · 무대 바닥 · 관객 실루엣 · 휴대폰 불빛 · 레코드판 · 홈.</summary>
-        public static Color ConcertScene = Draw.Hex("#07080C"), ConcertTruss = Draw.Hex("#1C2029"), ConcertLamp = Draw.Hex("#2A2F38"), ConcertLed = Draw.Hex("#15111A"), ConcertFloor = Draw.Hex("#14171E"), ConcertCrowd = Draw.Hex("#000000"), ConcertPhone = Draw.Hex("#FFF5C2"), ConcertVinyl = Draw.Hex("#0D0E12"), ConcertGroove = Draw.Hex("#1D2028"), ConcertCurtain = Draw.Hex("#3A0D14"), ConcertCurtainLight = Draw.Hex("#5A1520"), ConcertPosterSub = Draw.Hex("#D6DBE2");
-        /// <summary>가상 예매 사이트 화면(콘서트 예매 오픈 전 · 대기줄): 브라우저 머리 · 주소 칸 · 사이트 바탕 · 카드 · 선 · 글 · 보조 글 · 흐린 글 · 사이트 강조 · 안내 바탕 · 안내 글 · 막힌 단추.</summary>
-        public static Color SiteChrome = Draw.Hex("#1C2029"), SiteAddress = Draw.Hex("#11141A"), SiteBg = Draw.Hex("#F5F6F8"), SiteCard = Draw.Hex("#FFFFFF"), SiteLine = Draw.Hex("#E4E6EA"), SiteInk = Draw.Hex("#14171A"), SiteSub = Draw.Hex("#5F6368"), SiteMuted = Draw.Hex("#80868E"), SiteAccent = Draw.Hex("#FF4F6D"), SiteNoteBg = Draw.Hex("#FFF7E6"), SiteNoteInk = Draw.Hex("#8A5A00"), SiteOff = Draw.Hex("#E4E6EA");
-        /// <summary>공연 숫자: 인기 오름 · 내림 · 좌석 등급 VIP · R · S · 일반 · 팔린 자리.</summary>
-        public static Color ConcertUp =Draw.Hex("#7BE0B0"), ConcertDown = Draw.Hex("#FF8A7A"), ConcertSeatVip = Draw.Hex("#C9A6FF"), ConcertSeatR = Draw.Hex("#6FB7FF"), ConcertSeatS = Draw.Hex("#7BE0B0"), ConcertSeatA = Draw.Hex("#FFC857"), ConcertSold = Draw.Hex("#2A2F38");
-        /// <summary>공연개최의향서(Concert.Letter · 캔버스 Letter): 문서 종류(0 공문 · 1 서한 · 2 레터헤드 · 3 메모)마다 종이 · 글 · 보조 글 · 칸 바탕 · 선.</summary>
-        public static readonly Color[] LetterPaper = { Draw.Hex("#FBFAF6"), Draw.Hex("#F6F0E2"), Draw.Hex("#FFFFFF"), Draw.Hex("#EFEDE7") },
-            LetterInk = { Draw.Hex("#1E1B16"), Draw.Hex("#2A2116"), Draw.Hex("#14171A"), Draw.Hex("#1D1D1B") },
-            LetterSub = { Draw.Hex("#6B665C"), Draw.Hex("#7A6A52"), Draw.Hex("#5F6368"), Draw.Hex("#5C5A55") },
-            LetterCell = { Draw.Hex("#EFECE4"), Draw.Hex("#EDE3CC"), Draw.Hex("#F3F5F8"), Draw.Hex("#E2DFD7") },
-            LetterLine = { Draw.Hex("#BDB7AA"), Draw.Hex("#A8957A"), Draw.Hex("#E4E6EA"), Draw.Hex("#1D1D1B") };
-        /// <summary>의향서 인장 · 레터헤드: 붉은 인주 · 머리 남색 · 머리 보조 글 · 금박 · 금박 밝은 금 · 금박 어두운 리본.</summary>
-        public static Color LetterSeal = Draw.Hex("#C8261D"), LetterHead = Draw.Hex("#0F1B2D"), LetterHeadSub = Draw.Hex("#9FB0C8"), LetterGold = Draw.Hex("#C9A24A"), LetterGoldLight = Draw.Hex("#F3E2B0"), LetterGoldDark = Draw.Hex("#A8842F");
 
         static readonly System.Collections.Generic.Dictionary<string, Color> teams = new()
         {
