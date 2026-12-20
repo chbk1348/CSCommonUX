@@ -66,7 +66,7 @@ namespace CSCommonUX
         public static float ViewWidth(string label) => CSCommonDesign.ViewChipPadX * 2f + Mathf.Ceil(Draw.TextWidth(label, CSCommonDesign.ViewChipFont, true));
 
         /// <summary>
-        /// 보기 칩(시안 3.0 '.vc' — 판 머리의 보기 켜기 · 끄기): 높이 28 · 좌우 12 · 글 12. 켜짐 = 글색 면(다크 흰 면 · 라이트 짙은 면) + 바탕색 굵은 글,
+        /// 보기 칩(시안 3.0 '.vc' — 판 머리의 보기 켜기 · 끄기): 높이 28 · 좌우 12 · 글 12.5. 켜짐 = 글색 면(다크 흰 면 · 라이트 짙은 면) + 바탕색 굵은 글,
         /// 꺼짐 = 면 없이 1px Pal.Line + 글색. 누르면 0.95배. 그린 너비를 돌려줌.
         /// </summary>
         public static float View(float x, float cy, string label, bool on, Action click, bool draw = true, string tip = null)

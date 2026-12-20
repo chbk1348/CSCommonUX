@@ -5,13 +5,13 @@ using UnityEngine;
 namespace CSCommonUX
 {
     /// <summary>
-    /// CSCommonUX.Badge — 상태 알약(시안 'CSCommonUX.Badge'): 높이 24 · 좌우 12 · 반지름 = 높이/2 · 글 12 굵게 · 아이콘 13(선 2.4) + 5.
+    /// CSCommonUX.Badge — 상태 알약(시안 'CSCommonUX.Badge'): 높이 24 · 좌우 10 · 반지름 = 높이/2 · 글 12 굵게 · 아이콘 13(선 2.4) + 5.
     /// 색은 뜻 → 파스텔 짝(Colors): 청록 · 초록 · 하늘 = 모드 파스텔, 주황 · 노랑 = Look.WarnFill/Ink, 빨강 = Look.FabCancel*, 회색 글 = Look.PillNeutral + Look.BarOff,
     /// 그 밖 뜻 색(팀 색 등)은 그 색 16% 면 + 그 색 글. 수 알약 Count: 높이 20(탭 안 18) · 최소 폭 = 높이 · 좌우 = 높이/2 − 3 · Look.CountBg + Pal.Warn 굵은 글.
     /// </summary>
     public static class Badge
     {
-        public const float H = 24f, PadX = 12f, Icon = 13f, IconGap = 5f, Stroke = 2.4f, CountH = 20f, CountAlpha = 0.22f, CountOnAlpha = 0.26f, DotD = 6f;
+        public const float H = 24f, PadX = 10f, Icon = 13f, IconGap = 5f, Stroke = 2.4f, CountH = 20f, CountAlpha = 0.22f, CountOnAlpha = 0.26f, DotD = 6f;
 
         /// <summary>뜻 색 → 파스텔 면 · 글.</summary>
         public static void Colors(Color c, out Color fill, out Color ink)

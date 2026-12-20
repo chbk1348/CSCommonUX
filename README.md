@@ -3,14 +3,14 @@
 
 <div align="center">
 
-# 🎨 CSCommon UX 3.8.3
+# 🎨 CSCommon UX 3.8.4
 
 ### 시티즈: 스카이라인 모드 공용 UI · 디자인 정본
 
 **모드 9개가 같은 모양 · 같은 치수로 그려지게 합니다.**<br>
 색 · 치수 토큰과 버튼 · 입력 칸 · 모달 · 툴바 부품을 한곳에 두고, 모드는 git 서브모듈로 가져다 씁니다.
 
-![UX](https://img.shields.io/badge/UX-3.8.3-2ED4BF?style=for-the-badge)
+![UX](https://img.shields.io/badge/UX-3.8.4-2ED4BF?style=for-the-badge)
 ![License](https://img.shields.io/badge/라이선스-수정·배포%20금지-C62828?style=for-the-badge)
 ![Mods](https://img.shields.io/badge/사용%20모드-9개-5CC8FF?style=for-the-badge)
 
@@ -169,6 +169,14 @@
 ## 📝 변경 내역
 
 <details open>
+<summary><b>UX 3.8.4 변경 (2026-12-20)</b></summary>
+
+- **올림픽 3.0 보드에 맞춤(고침):** 보기 칩 글 `ViewChipFont` 12 → 12.5 · 배지 좌우 `Badge.PadX` 12 → 10(배지 폭 4 줄어듦) · 나라 코드 칸 글 `Section.CodeFont` 12 → 11. 세 부품을 쓰는 모든 모드에서 해당 글 · 폭이 조금 달라짐.
+- **판:** 설정 패널 머리 · 켜짐 로그의 CSCommonUX 판을 3.8.4 로.
+
+</details>
+
+<details>
 <summary><b>UX 3.8.3 변경 (2026-12-20)</b></summary>
 
 - **폐기한 모드 토큰 정리(지움):** 프로야구 리그 · 콘서트 모드를 그만 만들어 그 모드만 쓰던 값을 뺌 — 팔레트 `CSCommonPalette.Green`(야구 초록), 팀 · 볼카운트 색 `Pal.Ball*`, 공연 · 예매 사이트 · 의향서 색 `Pal.Concert*` · `Pal.Site*` · `Pal.Letter*`, 야구 화면 치수(`CSCommonDesign` 의 일정 · 경기 · 기록 · 알림 칸 — 거버넌스 · 대중교통이 쓰는 `TableRowH` · `CompareRowH` · `CrowdChartH` · `SettingRowH` 는 같은 값으로 남김), 공연 그림 부품 `Concert`. 다른 모드가 쓰던 이름은 없음(팬챗 색 `Pal.Chat*` 은 F1 · 거버넌스가 써서 그대로).

@@ -28,7 +28,7 @@ namespace CSCommonUX
         /// <summary>정보 알약(히어로 머리 · 플레이트 안): 높이 · 좌우 · 글(굵게) · 앞 점 · 점 → 글 · 알약 사이.</summary>
         public const float TagH = 28f, TagPadX = 12f, TagFont = 12.5f, TagDot = 8f, TagDotGap = 6f, TagGap = 6f;
         /// <summary>나라 · 종류 코드 칸(시안 'KOR'): 폭 · 높이 · 반지름 · 글.</summary>
-        public const float CodeW = 40f, CodeH = 24f, CodeRadius = 6f, CodeFont = 12f;
+        public const float CodeW = 40f, CodeH = 24f, CodeRadius = 6f, CodeFont = 11f;
         /// <summary>작은 줄(주요 경기장 · 점검 · 고른 칸 줄): 높이 · 줄 앞 표시 원 · 그 안 ✓ · 이름 칸 폭 · 상태 알약 폭.</summary>
         public const float LineH = 36f, TickD = 20f, TickIcon = 12f, LabelW = 72f, StateW = 52f;
         /// <summary>줄 앞 뜻 점(메달 금 · 은 · 동) 지름.</summary>
@@ -178,7 +178,7 @@ namespace CSCommonUX
             return w;
         }
 
-        /// <summary>코드 칸 40 × 24(반지름 6 · 글 12 굵게 Look.BarOff): 평소 Look.Pill 면, on(강조 줄 위) = Section.Plate 면. 그린 폭(40)을 돌려줌.</summary>
+        /// <summary>코드 칸 40 × 24(반지름 6 · 글 11 굵게 Look.BarOff): 평소 Look.Pill 면, on(강조 줄 위) = Section.Plate 면. 그린 폭(40)을 돌려줌.</summary>
         public static float Code(float x, float cy, string code, bool on = false)
         {
             // 확장점: 모드가 코드 → 국기 그림을 주면 [국기 + 코드] 칩(폭은 글자에 맞춰 늘어남)

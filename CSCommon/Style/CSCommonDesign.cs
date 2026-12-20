@@ -122,7 +122,7 @@ namespace CSCommonUX
         /// <summary>칩(CSCommonUX.Chip, GLDS 칩 D): 높이 · 좌우 · 글 · ▾ ✕ 크기 · 글 → 아이콘 · 누르면 줄어드는 배.</summary>
         public const float ChipHeight = 32f, ChipPadX = 14f, ChipFont = 13f, ChipIcon = 14f, ChipIconGap = 4f, ChipPressScale = 0.95f;
         /// <summary>보기 칩(CSCommonUX.Chip.View, 시안 3.0 '.vc' — 흰 면 변형): 높이 · 좌우 · 글.</summary>
-        public const float ViewChipH = 28f, ViewChipPadX = 12f, ViewChipFont = 12f;
+        public const float ViewChipH = 28f, ViewChipPadX = 12f, ViewChipFont = 12.5f;
         /// <summary>비중 줄(CSCommonUX.ShareRow): 위아래 여백 · 높이(여백 8 + 글 20 + 6 + 막대 8 + 여백 8).</summary>
         public const float ShareRowPad = 8f, ShareRowH = 50f;
         /// <summary>서브라벨이 있는 고르기 칸 높이 · 펼친 목록 묶음 머리 높이.</summary>
