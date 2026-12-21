@@ -3,14 +3,14 @@
 
 <div align="center">
 
-# 🎨 CSCommon UX 3.8.4
+# 🎨 CSCommon UX 3.8.5
 
 ### 시티즈: 스카이라인 모드 공용 UI · 디자인 정본
 
 **모드 9개가 같은 모양 · 같은 치수로 그려지게 합니다.**<br>
 색 · 치수 토큰과 버튼 · 입력 칸 · 모달 · 툴바 부품을 한곳에 두고, 모드는 git 서브모듈로 가져다 씁니다.
 
-![UX](https://img.shields.io/badge/UX-3.8.4-2ED4BF?style=for-the-badge)
+![UX](https://img.shields.io/badge/UX-3.8.5-2ED4BF?style=for-the-badge)
 ![License](https://img.shields.io/badge/라이선스-수정·배포%20금지-C62828?style=for-the-badge)
 ![Mods](https://img.shields.io/badge/사용%20모드-9개-5CC8FF?style=for-the-badge)
 
@@ -63,7 +63,6 @@
 | 모드 | 공개 |
 |---|---|
 | FIA 월드 모터스포츠 챔피언십(F1) | 개인 사용 / 비공개 |
-| 날씨 / 기후(기상청) | 개인 사용 / 비공개 |
 | 주차장 그리기 | 개인 사용 / 비공개 |
 | 지구 그리기 | 개인 사용 / 비공개 |
 | 올림픽 | 개인 사용 / 비공개 |
@@ -102,7 +101,7 @@
 - `SubToolBar.Bar` — 메인 위 12 에 높이 48 · 안쪽 8 · 칸 32(반지름 16) · 칸 폭 = 글폭 + 28(최소 64) · 칸 사이 4 · 글 13, 고른 칸 서브 파스텔(`PastelSubFill` · `PastelSubInk`). 메인 뒤(아래 가운데 기준)에서 가로 62% · 세로 55% · 아래로 68 숨어 있다 0.46초 동안 올라오며 끝에서 살짝 튕기고(투명 0.22초), 없어질 때 거꾸로 들어가며 다 나오기 전에는 클릭을 받지 않습니다. 안전 영역 `SubToolBar.SafeH`.
 - `CSCommonToolbar.Dockbar` — 지도 도구 독. 위에서 아래로 [도구 알약 + 오른쪽 12 FAB 줄(설정 막대 `PillBar.IconGroup` · 되돌리기 파랑 · 취소 빨강 · 확정 = 모드 파스텔 · 모드 나가기 = 판 면 + 빨강 아이콘, 맨 오른쪽)] → 12 → `SubDockBar` 옵션 막대(높이 48 · 칩 32 · 반지름 24 · 칩 사이 4, 이름 글 `PillBar.SubText` · 구분선 `SubSep`) → 12 → 안내 알약(높이 34 · 반지름 17 · 좌우 16 · 굵은 머리 + 6 + 설명, 문구의 첫 세 칸 띄움 앞이 머리). 옵션 막대는 메인 뒤에서 **아래로**(위 가운데 기준 · 숨으면 위로 68) 뜯어져 나오고, 옵션이 있는 도구끼리 바꾸면 접히지 않고 폭만 바뀝니다. 옵션 막대가 없으면 안내 알약이 메인 아래 12 로 올라옵니다. `top` 을 주면 그 높이에 붙고(주차장 · 지구 그리기), 안 주면 화면 아래에 붙어 옵션 · 안내 자리를 메인 아래에 비워 둡니다(F1 서킷 에디터 · 플레이스메이커).
 
-파스텔 값은 `CSCommonTheme.Use(light, palette)` 가 청록(정치 · 주차장) · F1 빨강 · 하늘(기상청) · 보라(지구 그리기) · 금색(올림픽) 팔레트에 맞춰 채웁니다.
+파스텔 값은 `CSCommonTheme.Use(light, palette)` 가 청록(정치 · 주차장) · F1 빨강 · 하늘 · 보라(지구 그리기) · 금색(올림픽) 팔레트에 맞춰 채웁니다.
 
 ### 🪟 모달 (`CSCommonUX.Modal`)
 
@@ -169,6 +168,15 @@
 ## 📝 변경 내역
 
 <details open>
+<summary><b>UX 3.8.5 변경 (2026-12-21)</b></summary>
+
+- **폐기한 모드 토큰 정리(지움):** 날씨 / 기후(기상청) 모드를 그만 만들어 그 모드만 쓰던 값을 뺌 — `Pal.RadarInk` · `RadarSub` · `RadarLive` · `RadarWarn` · `RadarStreak` (레이더 밝은 지도 색) · `Look.SkyHeroFill`. 하늘 팔레트 · `Look.SkySubFill` 은 다른 모드가 써서 그대로.
+- **문구:** 기상청 모드를 말하던 주석 · 사용하는 모드 표 · 팔레트 설명을 고침.
+- **판:** 설정 패널 머리 · 켜짐 로그의 CSCommonUX 판을 3.8.5 로.
+
+</details>
+
+<details>
 <summary><b>UX 3.8.4 변경 (2026-12-20)</b></summary>
 
 - **올림픽 3.0 보드에 맞춤(고침):** 보기 칩 글 `ViewChipFont` 12 → 12.5 · 배지 좌우 `Badge.PadX` 12 → 10(배지 폭 4 줄어듦) · 나라 코드 칸 글 `Section.CodeFont` 12 → 11. 세 부품을 쓰는 모든 모드에서 해당 글 · 폭이 조금 달라짐.

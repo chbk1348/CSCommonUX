@@ -132,7 +132,7 @@ namespace CSCommonUX
                     fontStyle = brand == null && !regular && faceBold == null ? FontStyle.Bold : FontStyle.Normal,
                     alignment = anchor,
                     wordWrap = wrap,
-                    // 최소 글자 크기를 쓰는 모드(기상청)는 낮은 칸에서 글자가 위아래로 잘리지 않게 넘쳐 그림
+                    // 최소 글자 크기를 쓰는 모드는 낮은 칸에서 글자가 위아래로 잘리지 않게 넘쳐 그림
                     clipping = MinText > 0f ? TextClipping.Overflow : TextClipping.Clip,
                     richText = false,
                     padding = new RectOffset(0, 0, 0, 0),
@@ -144,12 +144,12 @@ namespace CSCommonUX
             return style;
         }
 
-        /// <summary>최소 글자 크기(논리 px, 0 = 없음). 모드가 시작할 때 한 번 — 기상청 13(시인성), F1 0. 글 폭 재기도 같은 크기를 씀.</summary>
+        /// <summary>최소 글자 크기(논리 px, 0 = 없음). 모드가 시작할 때 한 번 — 값이 큰 모드는 시인성용, F1 은 0. 글 폭 재기도 같은 크기를 씀.</summary>
         #pragma warning disable 0649 // 모드가 값을 넣는 확장점이라 정본 안에서는 대입이 없음
         public static float MinText;
         #pragma warning restore 0649
 
-        /// <summary>글자 크기 배율(1 = 그대로). 모드가 시작할 때 한 번 — 기상청 1.08(시인성), F1 1. 게임 UI 글(CSCommonKit.Scale)도 같이 씀.</summary>
+        /// <summary>글자 크기 배율(1 = 그대로). 모드가 시작할 때 한 번 — 시인성용 배율을 쓰는 모드도 있고 F1 은 1. 게임 UI 글(CSCommonKit.Scale)도 같이 씀.</summary>
         public static float TextBoost = 1f;
 
         static int Px(float size) => Mathf.Max(6, Mathf.RoundToInt(Mathf.Max(size * TextBoost, MinText) * S));

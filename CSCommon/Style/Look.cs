@@ -65,8 +65,6 @@ namespace CSCommonUX
         public static Color OkSubFill = new(127f / 255f, 214f / 255f, 200f / 255f, 0.06f), OkSubLine = new(127f / 255f, 214f / 255f, 200f / 255f, 0.18f);
         /// <summary>하늘색 옅은 면(뜻: 가까움 · 범위 안 — 예: 노선도 400m 안 역 칸).</summary>
         public static Color SkySubFill = new(143f / 255f, 168f / 255f, 214f / 255f, 0.14f);
-        /// <summary>하늘 히어로 면(SkySubFill 보다 옅게 — 선은 SkySubFill, 예: 레이더 도착 예측 판). CSCommonTheme.UsePastel 이 채움.</summary>
-        public static Color SkyHeroFill = new(143f / 255f, 168f / 255f, 214f / 255f, 0.07f);
         /// <summary>경고 옅은 판 면 · 1px 선(주황, 팔레트와 상관없음 — 예: 코션 판). CSCommonTheme.UsePastel 이 채움.</summary>
         public static Color WarnSubFill = new(1f, 217f / 255f, 168f / 255f, 0.08f), WarnSubLine = new(1f, 217f / 255f, 168f / 255f, 0.25f);
         /// <summary>파스텔 줄 강조 면(모드 파스텔을 옅게 — 예: 타이밍 표 선두 줄). CSCommonTheme.UsePastel 이 채움.</summary>

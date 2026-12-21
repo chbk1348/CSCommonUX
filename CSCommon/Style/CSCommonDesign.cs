@@ -1,7 +1,7 @@
 namespace CSCommonUX
 {
     /// <summary>
-    /// 세 모드(기상청 · 주차장 · F1)가 같이 쓰는 디자인 시스템 치수.
+    /// 모드(주차장 · F1 등)가 같이 쓰는 디자인 시스템 치수.
     /// 이름은 디자인 시스템 토큰(space-* · radius-* · bar-* · fab-*)과 같고, 색은 Pal 에 있음.
     /// 규격을 바꾸려면 여기 한 곳만 고침.
     /// </summary>
@@ -45,7 +45,7 @@ namespace CSCommonUX
         public const float IconGap = 5f;
         public const float SepWidth = 11f;
         public const float PillHeight = 22f;
-        /// <summary>CSCommonUX.Switch 알약 크기(시안 'CSCommonUX.Switch' 48 × 28 — F1 줄 · 설정 패널 · 기상청 설정이 같은 크기).</summary>
+        /// <summary>CSCommonUX.Switch 알약 크기(시안 'CSCommonUX.Switch' 48 × 28 — F1 줄 · 설정 패널이 같은 크기).</summary>
         public const float SwitchW = 48f, SwitchH = 28f, SwitchRing = 1.5f;
         public const float FabSize = 40f;
         /// <summary>모드 메인 창 고정 크기(크기 조절 없음 · 화면보다 크면 줄임).</summary>

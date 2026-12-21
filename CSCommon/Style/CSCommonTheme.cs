@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CSCommonUX
 {
     /// <summary>
-    /// CSCommon 테마(다크 · 라이트): 모드가 시작할 때 Use 로 한 번 고름(F1 = 다크 기본, 기상청 = 라이트).
+    /// CSCommon 테마(다크 · 라이트): 모드가 시작할 때 Use 로 한 번 고름(F1 = 다크 기본).
     /// Pal · Look 의 같은 토큰 이름에 테마 값을 넣음 — 부품은 토큰만 읽으므로 그대로 따라감.
     /// 값은 디자인 시스템 토큰(f1-dark · light)과 같음. 지도 마커 · 차트 계열 같은 '뜻 색'은 테마와 상관없이 그대로.
     /// </summary>
@@ -188,8 +188,7 @@ namespace CSCommonUX
             Look.OkSubFill = light ? Draw.Alpha(H("#14A08C"), 0.08f) : Draw.Alpha(H("#7FD6C8"), 0.06f);
             Look.OkSubLine = Draw.Alpha(H(light ? "#0B4F47" : "#7FD6C8"), 0.18f);
             Look.SkySubFill = Draw.Alpha(H(light ? "#5B7BB8" : "#8FA8D6"), 0.14f);
-            // 하늘 히어로 면 · 경고 옅은 판(라이트 = 진한 주황 · 글로 흰 바탕 위에서 보이게) · 파스텔 줄 강조(라이트 = 서브 채움)
-            Look.SkyHeroFill = Draw.Alpha(H(light ? "#5B7BB8" : "#8FA8D6"), 0.07f);
+            // 경고 옅은 판(라이트 = 진한 주황 · 글로 흰 바탕 위에서 보이게) · 파스텔 줄 강조(라이트 = 서브 채움)
             Look.WarnSubFill = light ? Draw.Alpha(H("#F0A24A"), 0.10f) : Draw.Alpha(H("#FFD9A8"), 0.08f);
             Look.WarnSubLine = Draw.Alpha(H(light ? "#8A4A00" : "#FFD9A8"), light ? 0.18f : 0.25f);
             Look.PastelRowFill = light ? Look.PastelSubFill : Draw.Alpha(Look.PastelFill, 0.08f);
