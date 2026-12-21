@@ -138,6 +138,10 @@ namespace CSCommonUX
         public static Color MapNext = Draw.Hex("#3BA7FF");
         /// <summary>손잡이 · 마지막 노드 · 커서.</summary>
         public static Color MapHandle = Draw.Hex("#FFFFFF");
+        /// <summary>시민 경주 지도: 고른 경로 테두리 (MapSelect 와 같은 금색 — 따로 이름만 둠).</summary>
+        public static Color MapRouteSelect = Draw.Hex("#FFD166");
+        /// <summary>시민 경주 지도: 결승 표식 · 이름표 (MapHandle 과 같은 흰색).</summary>
+        public static Color MapRouteFinish = Draw.Hex("#FFFFFF");
         /// <summary>중계 카메라(피트 청록과 구분).</summary>
         public static Color MapCamera = Draw.Hex("#A78BFA");
         /// <summary>노드 옮기기의 일반 노드.</summary>
