@@ -3,14 +3,14 @@
 
 <div align="center">
 
-# 🎨 CSCommon UX 3.8.6
+# 🎨 CSCommon UX 3.8.7
 
 ### 시티즈: 스카이라인 모드 공용 UI · 디자인 정본
 
 **모드 9개가 같은 모양 · 같은 치수로 그려지게 합니다.**<br>
 색 · 치수 토큰과 버튼 · 입력 칸 · 모달 · 툴바 부품을 한곳에 두고, 모드는 git 서브모듈로 가져다 씁니다.
 
-![UX](https://img.shields.io/badge/UX-3.8.6-2ED4BF?style=for-the-badge)
+![UX](https://img.shields.io/badge/UX-3.8.7-2ED4BF?style=for-the-badge)
 ![License](https://img.shields.io/badge/라이선스-수정·배포%20금지-C62828?style=for-the-badge)
 ![Mods](https://img.shields.io/badge/사용%20모드-9개-5CC8FF?style=for-the-badge)
 
@@ -168,6 +168,14 @@
 ## 📝 변경 내역
 
 <details open>
+<summary><b>UX 3.8.7 변경 (2026-12-22)</b></summary>
+
+- **고침:** 설정 패널을 제자리에서 다시 지으면(`KeepPlaceOnRebuild`) 스크롤이 맨 위로 올라가던 문제. 새 탭이 스크롤 자리와 함께 내용 높이도 이어받음 — 지금은 사운드 모드만 씀.
+- **판:** 설정 패널 머리 · 켜짐 로그의 CSCommonUX 판을 3.8.7 로.
+
+</details>
+
+<details>
 <summary><b>UX 3.8.6 변경 (2026-12-21)</b></summary>
 
 - **토큰 추가:** `Pal.MapRouteSelect` (시민 경주 지도 고른 경로 테두리, 금색 #FFD166) · `Pal.MapRouteFinish` (결승 표식 · 이름표, 흰색 #FFFFFF). 값은 `MapSelect` · `MapHandle` 와 같고 쓰임만 따로 이름을 둠 — 보이는 색은 그대로.

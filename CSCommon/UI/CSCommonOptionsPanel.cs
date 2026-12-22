@@ -67,8 +67,8 @@ namespace CSCommonUX
         /// <summary>패널을 닫지 않고 내용만 다시 지음(탭 · 스크롤 유지).</summary>
         internal void RebuildInPlace()
         {
-            var scrolls = new Dictionary<string, float>();
-            foreach (var p in pages) scrolls[p.Name] = p.Scroll;
+            var old = new Dictionary<string, CSCommonPage>();
+            foreach (var p in pages) old[p.Name] = p;
             pages.Clear();
             try
             {
@@ -80,7 +80,7 @@ namespace CSCommonUX
             }
             cur = Mathf.Clamp(cur, 0, Mathf.Max(0, pages.Count - 1));
             foreach (var p in pages)
-                if (scrolls.TryGetValue(p.Name, out float s)) p.Scroll = s;
+                if (old.TryGetValue(p.Name, out var was)) p.KeepPlace(was);
         }
 
         /// <summary>게임 UI 자리 → IMGUI 논리 좌표(화면 높이 1080 기준).</summary>
@@ -213,10 +213,11 @@ namespace CSCommonUX
 
         internal CSCommonPage(string name) => Name = name;
 
-        internal float Scroll
+        /// <summary>다시 지은 탭이 옛 자리를 이어받음. 내용 높이도 함께: 0 이면 첫 그리기에서 스크롤이 맨 위로 잘림.</summary>
+        internal void KeepPlace(CSCommonPage was)
         {
-            get => scroll;
-            set => scroll = value;
+            scroll = was.scroll;
+            contentH = was.contentH;
         }
 
         /// <summary>플레이트 하나(제목 칩 · 설명 · 줄). top = 예전 제목 앞 막대 색(새 디자인엔 없음 — 호출 모양만 지킴).</summary>
