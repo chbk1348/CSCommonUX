@@ -105,14 +105,6 @@ namespace CSModernUX
             CSModernUX.Panel.Frame(r, CSModernDesign.RadiusWindow);
         }
 
-        /// <summary>선택줄 안의 작은 동작 칩(아이콘 + 글).</summary>
-        public static float SmallChip(float x, float cy, string icon, string label, string tipText, Color outline, bool draw, Action click)
-        {
-            // 공통 단추(CSModernUX.Button): 예전 테두리 색 = 톤 · 아이콘 뜻 색
-            var tone = CSModernUX.Button.ToneOf(outline, out Color? ink);
-            return CSModernUX.Button.At(x, cy, icon, label, tipText, tone, ink, true, click, draw);
-        }
-
         /// <summary>툴바 아래로 열리는 선택줄 바탕(Elevation 3, 모서리 12). 독 안에서는 독 판이 바탕이라 그리지 않음.</summary>
         public static void FlyoutPanel(Rect r)
         {
@@ -303,13 +295,6 @@ namespace CSModernUX
             return x + CSModernDesign.DockLabelW;
         }
 
-        /// <summary>오른쪽 일괄 열 단추(열 폭 가득 · 테두리 색 = 뜻: 청록 실행 · 빨강 지우기).</summary>
-        public static void SideButton(Rect r, string icon, string label, string tipText, Color outline, bool enabled, Action click)
-        {
-            var tone = CSModernUX.Button.ToneOf(outline, out Color? ink);
-            CSModernUX.Button.In(r, icon, label, tipText, tone, ink, enabled, click);
-        }
-
         /// <summary>오른쪽 일괄 열 숫자 줄: 이름 왼쪽 · 굵은 값 오른쪽.</summary>
         public static void SideStat(Rect r, string label, string value, Color? valueColor = null)
         {
@@ -349,25 +334,9 @@ namespace CSModernUX
                 tip = text;
                 // 잘라 그리는 영역(스크롤 칸 · 타일) 안의 칸이면 맨 위 논리 좌표로 — 말풍선은 영역 밖 맨 위에서 그리므로 안 그러면 스크롤 · 영역 시작점만큼 어긋남
                 tipAt = Draw.ToRoot(r);
-                tip35 = false;
             }
         }
 
-        /// <summary>지금 툴팁이 3.5 모양인지(Tip35 로 등록).</summary>
-        static bool tip35;
-
-        /// <summary>3.5 툴팁 등록(Tooltip35 모양 — 한 줄 · GroundRaised · 앵커 아래 8). 그리는 곳 · 지연은 Tip 과 같음(DrawTip).</summary>
-        public static void Tip35(Rect r, string text)
-        {
-            if (!string.IsNullOrEmpty(text) && Draw.Hover(r) && !Draw.Holding)
-            {
-                tip = text;
-                tipAt = Draw.ToRoot(r);
-                tip35 = true;
-            }
-        }
-
-        /// <summary>말풍선 툴팁 그리기.</summary>
         /// <summary>지난 프레임 툴팁을 지움(툴바 밖에서 따로 그리는 판 — 설정 패널 등).</summary>
         public static void ClearTip() => tip = null;
 
@@ -379,9 +348,8 @@ namespace CSModernUX
             float now = Time.unscaledTime;
             if (tip != tipShown || now - tipSeen > 0.1f) { tipShown = tip; tipSince = now; }
             tipSeen = now;
-            if (!Draw.Repaint || now - tipSince < CSModernUX.Tooltip.Delay) return;
-            if (tip35) Tooltip35.Draw(tipAt, tip);
-            else CSModernUX.Tooltip.Draw(tipAt, tip);
+            if (!Draw.Repaint || now - tipSince < CSModernDesign.TipDelay) return;
+            CSModernUX.Tooltip.Draw(tipAt, tip);
         }
     }
 }

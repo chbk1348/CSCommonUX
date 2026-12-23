@@ -1,23 +1,19 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using D = CSModernUX.CSModernDesign;
 
 namespace CSModernUX
 {
     /// <summary>
-    /// CSModernUX.Select — 목록에서 고르기(시안 'CSModernUX.Select'): 알약 칸(bg 없으면 Look.Pill · 반지름 = 높이/2 · 왼쪽 16 · 오른쪽 12 · 색 점 8 + 8 · 글 14.5 Look.BarInk · ▾ 16 Section.SubInk).
-    /// 누르면 칸 아래 6 에 둥근 목록(반지름 24 · 안쪽 6 · Look.MenuSurface + 1px Look.MenuLine, 그림자 없음 — 다크에서도 바탕에 안 묻힘): 줄 40 · 반지름 20 · 좌우 14 · 사이 10 ·
-    /// 왼쪽 표시 18(하나 ○ 고리 1.5 + 점 8 · 여럿 □ 반지름 6 + ✓ 12) · 글 14, 고른 줄 = 모드 파스텔 + 굵은 파스텔 글 · 호버 Look.MenuHover · 누르면 0.95배.
-    /// 열린 칸 = 안쪽 1.5px Look.PastelRing + ▾ 180° 돌기(0.22초). 목록은 칸 쪽에서 펼쳐짐(0.24초 Modal.Ease) + 투명 0.16초, 닫을 때 거꾸로(그동안 목록 자리 클릭은 먹음).
-    /// 하나 고르기는 고르면 닫힘 · 여럿 고르기(Many)는 열어 둠 · 밖을 누르면 닫힘. Close() 는 움직임 없이 바로 닫음(창을 닫거나 탭 · 스크롤이 바뀔 때).
-    /// 목록은 다른 칸보다 위에 그려야 하므로 그 프레임 끝 Flush() 에서 그림(창 · 판 OnGUI 끝에서 부름).
+    /// 목록에서 고르기: 칸을 누르면 아래(자리가 없으면 위)로 목록이 펼쳐짐. 하나 고르기(In)는 고르면 닫히고 여럿 고르기(Many)는 열어 둠.
+    /// 목록은 맨 위에 그려야 하므로 창 · 판 OnGUI 끝에서 Flush 를 부름. Close 는 움직임 없이 바로 닫음.
     /// </summary>
     public static class Select
     {
-        /// <summary>칸: 왼쪽 · 오른쪽 · 점 · 점 → 글 · 글 · ▾ · ▾ 선 · 열림 테두리 · 누름 배율 · ▾ 도는 초.</summary>
-        public const float PadL = 16f, PadR = 12f, Dot = 8f, DotGap = 8f, Font = 14.5f, Chevron = 16f, ChevronStroke = 2.2f, RingW = 1.5f, PressScale = 0.95f, TurnSeconds = 0.22f;
+        public const float PadL = D.SelectPadL, PadR = D.SelectPadR, Dot = D.Dot, DotGap = D.IconTextGap, Font = D.FontBody, Chevron = D.IconS, RingW = 1.5f;
         /// <summary>목록: 칸과 사이 · 반지름 · 최소 폭 · 줄 좌우 · 줄 안 사이 · 줄 글 · 고른 점 · 상자 반지름 · ✓ · ✓ 선.</summary>
-        public const float MenuGap = 6f, MenuRadius = 24f, MenuMinW = 200f, RowPadX = 14f, RowGap = 10f, RowFont = 14f, MarkDot = 8f, BoxRadius = 6f, Check = 12f, CheckStroke = 3f;
+        public const float MenuGap = 6f, MenuRadius = D.RadiusCard, MenuMinW = 200f, RowPadX = 14f, RowGap = 10f, RowFont = 14f, MarkDot = 8f, BoxRadius = D.RadiusTag, Check = 12f, CheckStroke = 3f;
 
         static int openKey;
         static Rect openRect;
@@ -125,37 +121,49 @@ namespace CSModernUX
             }
         }
 
-        /// <summary>하나 고르기 칸(bg = 닫힌 칸 바탕, 없으면 Look.Pill). heads[i] = 줄 i 위에 둘 묶음 머리(없으면 null).</summary>
+        /// <summary>하나 고르기 칸(bg = 닫힌 칸 바탕). heads[i] = 줄 i 위에 둘 묶음 머리(없으면 null).</summary>
         public static void In(Rect r, string text, Color? dot, string[] items, Color?[] dots, int cur, Action<int> pick, bool enabled = true, string tip = null, Color? bg = null, string[] heads = null)
             => Field(r, text, dot, items, dots, cur, null, pick, enabled, tip, bg, heads);
+
+        /// <summary>두 줄 칸: [색 막대] 이름 + 설명.</summary>
+        public static void In(Rect r, Color? bar, string name, string caption, string[] items, Color?[] dots, int cur, Action<int> pick, bool enabled = true, string tip = null)
+            => Field(r, name ?? "", null, items, dots, cur, null, pick, enabled, tip, null, null, bar, caption);
 
         /// <summary>여럿 고르기 칸: on[i] = 고름, 누르면 toggle(i) · 목록은 열어 둠. text = 칸에 보일 요약(예: '세션 2개').</summary>
         public static void Many(Rect r, string text, string[] items, bool[] on, Action<int> toggle, bool enabled = true, string tip = null, Color? bg = null, string[] heads = null)
             => Field(r, text, null, items, null, -1, on, toggle, enabled, tip, bg, heads);
 
-        static void Field(Rect r, string text, Color? dot, string[] items, Color?[] dots, int cur, bool[] on, Action<int> pick, bool enabled, string tip, Color? bg, string[] heads)
+        static void Field(Rect r, string text, Color? dot, string[] items, Color?[] dots, int cur, bool[] on, Action<int> pick, bool enabled, string tip, Color? bg, string[] heads, Color? bar = null, string caption = null)
         {
             int key = Look.Key(r, "select", on != null ? "many" : text) | 1;
             bool open = openKey == key;
             if (open) openSeenFrame = Time.frameCount;
             if (key == closingKey) closingSeen = Time.frameCount;
-            float turn = CSModernAnim.Toward(key ^ 0x6a09e667, open ? 1f : 0f, 1f / TurnSeconds);
+            float turn = CSModernAnim.Toward(key ^ 0x6a09e667, open ? 1f : 0f, 1f / D.DurMenu);
             float pr = Look.Press(key, r, enabled);
             if (Draw.Repaint)
             {
-                float rad = r.height * 0.5f;
-                Draw.BeginScale(r.center, Look.PressScale(pr, PressScale));
-                Draw.Round(r, !enabled ? Look.BtnOff : bg ?? Look.Pill, rad);
-                if (turn > 0.01f) Draw.RoundOutline(r, Draw.Alpha(Look.PastelRing, turn), rad, RingW);
+                Draw.BeginScale(r.center, Look.PressScale(pr, D.PressScale));
+                Draw.Box(r, bg ?? Pal.GroundRaised, Pal.Hairline, D.RadiusCtrl);
+                if (turn > 0.01f) Draw.RoundOutline(r, Draw.Alpha(Pal.FocusLine, turn), D.RadiusCtrl, 1f);
                 float tx = r.x + PadL;
-                if (dot.HasValue) { Draw.Dot(new Vector2(tx + Dot * 0.5f, r.center.y), Dot * 0.5f, enabled ? dot.Value : Look.IconOffInk); tx += Dot + DotGap; }
+                if (dot.HasValue) { Draw.Dot(new Vector2(tx + Dot * 0.5f, r.center.y), Dot * 0.5f, enabled ? dot.Value : Pal.InkDim); tx += Dot + DotGap; }
+                if (bar.HasValue) { RowItem.TeamBar(tx, r.center.y, bar.Value); tx += D.TeamBarW + D.SelectGap; }
                 var cr = new Rect(r.xMax - PadR - Chevron, Mathf.Round(r.center.y - Chevron * 0.5f), Chevron, Chevron);
-                Draw.TextPill(new Rect(tx, r.y, Mathf.Max(0f, cr.x - DotGap - tx), r.height), text, Font, enabled ? Look.BarInk : Look.BtnOffInk, false, TextAnchor.MiddleLeft);
+                float tw = Mathf.Max(0f, cr.x - DotGap - tx);
+                Color ink = enabled ? Pal.InkTxt : Pal.InkDim;
+                if (string.IsNullOrEmpty(caption)) Draw.TextFit(new Rect(tx, r.y, tw, r.height), text, Font, ink);
+                else
+                {
+                    float top = Mathf.Round(r.center.y - (D.LineBody + D.LineCaption) * 0.5f);
+                    Draw.TextFit(new Rect(tx, top, tw, D.LineBody), text, Font, ink);
+                    Draw.TextFit(new Rect(tx, top + D.LineBody, tw, D.LineCaption), caption, D.FontCaption, Pal.InkDim);
+                }
                 // ▾ 돌기: 시안 곡선(열 때 Ease, 닫을 때 거꾸로)
                 float deg = 180f * (open ? Modal.Ease(turn) : 1f - Modal.Ease(1f - turn));
                 var m = GUI.matrix;
                 if (deg > 0.5f) GUIUtility.RotateAroundPivot(deg, Draw.ToScreen(cr).center);
-                Draw.Icon(Icons.Chevron, cr, enabled ? Section.SubInk : Look.BtnOffInk, 24f, ChevronStroke);
+                Draw.Icon(Icons.Chevron, cr, Pal.InkDim, D.IconBox, D.IconLine);
                 GUI.matrix = m;
                 Draw.EndScale();
             }
@@ -264,8 +272,7 @@ namespace CSModernUX
             Draw.BeginClip(clip, clip.position);
             if (Draw.Repaint)
             {
-                Draw.Round(menu, Look.MenuSurface, MenuRadius);
-                Draw.RoundOutline(menu, Look.MenuLine, MenuRadius);
+                Draw.Box(menu, Pal.GroundCard, Pal.Hairline, MenuRadius);
             }
             // 줄은 위아래 여백 안쪽 칸으로 한 번 더 자름(스크롤된 줄이 둥근 끝 · 테두리에 안 걸치게, 밖 줄은 Draw.Button 도 안 받음)
             Draw.BeginClip(rows, rows.position);
@@ -286,19 +293,18 @@ namespace CSModernUX
                 bool on = many ? i < openOn.Length && openOn[i] : i == openCur;
                 // 애니 열쇠는 스크롤 전 자리(굴려도 고른 줄 · 누름 애니가 새로 시작하지 않게)
                 int k = Look.Key(new Rect(it.x, it.y + sc, it.width, it.height), "select.row", openItems[i]);
-                float onT = CSModernAnim.Toward(k, on ? 1f : 0f, 1f / Tabs.FadeSeconds);
+                float onT = CSModernAnim.Toward(k, on ? 1f : 0f, 1f / D.DurFeedback);
                 float pr = Look.Press(k ^ 0x51ed270b, it, live);
                 if (Draw.Repaint)
                 {
-                    float rad = row * 0.5f;
-                    Draw.BeginScale(it.center, Look.PressScale(pr, PressScale));
-                    if (onT > 0.01f) Draw.Round(it, Draw.Alpha(Look.PastelFill, onT), rad);
+                    Draw.BeginScale(it.center, Look.PressScale(pr, D.PressScale));
+                    Segmented.Selected(it, D.RadiusCtrl, onT);
                     var m = new Rect(it.x + RowPadX, Mathf.Round(it.center.y - mark * 0.5f), mark, mark);
                     if (many) Box(m, onT);
                     else Radio(m, onT);
                     float tx = m.xMax + RowGap;
                     if (openDots != null && i < openDots.Length && openDots[i].HasValue) { Draw.Dot(new Vector2(tx + Dot * 0.5f, it.center.y), Dot * 0.5f, openDots[i].Value); tx += Dot + RowGap; }
-                    Draw.TextFit(new Rect(tx, it.y, it.xMax - tx - RowPadX, it.height), openItems[i], RowFont, Color.Lerp(Look.BarInk, Look.PastelInk, onT), on);
+                    Draw.TextFit(new Rect(tx, it.y, it.xMax - tx - RowPadX, it.height), openItems[i], RowFont, Color.Lerp(Pal.InkSub, Pal.InkTxt, onT));
                     Draw.EndScale();
                 }
                 if (live && picked < 0 && Draw.Button(it)) picked = i;
@@ -320,18 +326,18 @@ namespace CSModernUX
             if (e.type == EventType.MouseDown && !menu.Contains(Draw.Mouse) && !openRect.Contains(Draw.Mouse)) BeginClose();
         }
 
-        /// <summary>하나 고르기 표시(t = 고름 0 ~ 1): 1.5 고리(안 고름 Look.BtnOffInk → 고름 Look.PastelInk) + 가운데 점 8.</summary>
+        /// <summary>하나 고르기 표시(t = 고름 0 ~ 1): 1.5 고리 + 가운데 점 8.</summary>
         static void Radio(Rect m, float t)
         {
-            Draw.Ring(m.center, m.width * 0.5f - RingW * 0.5f, RingW, Color.Lerp(Look.BtnOffInk, Look.PastelInk, t));
-            if (t > 0.01f) Draw.Dot(m.center, MarkDot * 0.5f, Draw.Alpha(Look.PastelInk, t));
+            Draw.Ring(m.center, m.width * 0.5f - RingW * 0.5f, RingW, Color.Lerp(Pal.InkDim, Pal.InkTxt, t));
+            if (t > 0.01f) Draw.Dot(m.center, MarkDot * 0.5f, Draw.Alpha(Pal.InkTxt, t));
         }
 
         /// <summary>여럿 고르기 표시(t = 고름 0 ~ 1): 반지름 6 상자 1.5 선 + ✓ 12.</summary>
         static void Box(Rect m, float t)
         {
-            Draw.RoundOutline(m, Color.Lerp(Look.BtnOffInk, Look.PastelInk, t), BoxRadius, RingW);
-            if (t > 0.01f) Draw.Icon(Icons.Done, new Rect(Mathf.Round(m.center.x - Check * 0.5f), Mathf.Round(m.center.y - Check * 0.5f), Check, Check), Draw.Alpha(Look.PastelInk, t), 24f, CheckStroke);
+            Draw.RoundOutline(m, Color.Lerp(Pal.InkDim, Pal.InkTxt, t), BoxRadius, RingW);
+            if (t > 0.01f) Draw.Icon(Icons.Done, new Rect(Mathf.Round(m.center.x - Check * 0.5f), Mathf.Round(m.center.y - Check * 0.5f), Check, Check), Draw.Alpha(Pal.InkTxt, t), 24f, CheckStroke);
         }
     }
 }

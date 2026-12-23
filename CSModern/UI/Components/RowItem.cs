@@ -1,5 +1,5 @@
 using UnityEngine;
-using D35 = CSModernUX.CSModernDesign35;
+using D = CSModernUX.CSModernDesign;
 
 namespace CSModernUX
 {
@@ -12,25 +12,25 @@ namespace CSModernUX
         /// <summary>행을 그리고 누르면 true. icon = Icons 경로(없으면 null — 글이 왼쪽 끝에서 시작).</summary>
         public static bool Paint(Rect r, string icon, string title, string caption = null, bool enabled = true)
         {
-            int key = Look.Key(r, "row35");
-            float hover = CSModernAnim.Toward(key, enabled && Draw.Hover(r) ? 1f : 0f, 1f / D35.DurFeedback);
+            int key = Look.Key(r, "ux.row");
+            float hover = CSModernAnim.Toward(key, enabled && Draw.Hover(r) ? 1f : 0f, 1f / D.DurFeedback);
             if (Draw.Repaint)
             {
-                if (hover > 0.01f) Draw.Round(new Rect(r.x - D35.Step8, r.y, r.width + D35.Step16, r.height), Draw.Alpha(Pal.GroundRaised, hover), D35.RadiusCtrl);
+                if (hover > 0.01f) Draw.Round(new Rect(r.x - D.Step8, r.y, r.width + D.Step16, r.height), Draw.Alpha(Pal.GroundRaised, hover), D.RadiusCtrl);
                 float x = r.x;
                 if (icon != null)
                 {
-                    Draw.Icon(icon, new Rect(x, r.center.y - D35.IconM * 0.5f, D35.IconM, D35.IconM), enabled ? Pal.InkSub : Pal.InkDim, D35.IconBox, D35.IconLine);
-                    x += D35.IconM + D35.RowIconGap;
+                    Draw.Icon(icon, new Rect(x, r.center.y - D.IconM * 0.5f, D.IconM, D.IconM), enabled ? Pal.InkSub : Pal.InkDim, D.IconBox, D.IconLine);
+                    x += D.IconM + D.RowIconGap;
                 }
                 float w = r.xMax - x;
                 Color ink = enabled ? Pal.InkTxt : Pal.InkDim;
-                if (string.IsNullOrEmpty(caption)) Draw.Text(new Rect(x, r.y, w, r.height), title, D35.FontBody, ink);
+                if (string.IsNullOrEmpty(caption)) Draw.Text(new Rect(x, r.y, w, r.height), title, D.FontBody, ink);
                 else
                 {
-                    float top = r.y + (r.height - D35.LineBody - D35.LineCaption) * 0.5f;
-                    Draw.Text(new Rect(x, top, w, D35.LineBody), title, D35.FontBody, ink);
-                    Draw.Text(new Rect(x, top + D35.LineBody, w, D35.LineCaption), caption, D35.FontCaption, Pal.InkDim);
+                    float top = r.y + (r.height - D.LineBody - D.LineCaption) * 0.5f;
+                    Draw.Text(new Rect(x, top, w, D.LineBody), title, D.FontBody, ink);
+                    Draw.Text(new Rect(x, top + D.LineBody, w, D.LineCaption), caption, D.FontCaption, Pal.InkDim);
                 }
             }
             return enabled && Draw.Button(r);
@@ -38,19 +38,19 @@ namespace CSModernUX
 
         /// <summary>줄 앞 팀 색 막대 4 × 16 · 반지름 2(왼쪽 x, 세로 가운데 centerY). 팀 색은 자료.</summary>
         public static void TeamBar(float x, float centerY, Color team) =>
-            Draw.Round(new Rect(x, centerY - D35.TeamBarH * 0.5f, D35.TeamBarW, D35.TeamBarH), team, D35.TeamBarR);
+            Draw.Round(new Rect(x, centerY - D.TeamBarH * 0.5f, D.TeamBarW, D.TeamBarH), team, D.TeamBarR);
 
         // ---- 3.6 줄 꼴: 한 줄 목록 · 두 줄 메시지 · 단계 · 상태 · 값 줄
 
         static float Hover(Rect r, string id, bool enabled, Color face)
         {
-            float h = CSModernAnim.Toward(Look.Key(r, id), enabled && Draw.Hover(r) ? 1f : 0f, 1f / D35.DurFeedback);
-            if (Draw.Repaint && h > 0.01f) Draw.Round(Bleed(r), Draw.Alpha(face, h), D35.RadiusCtrl);
+            float h = CSModernAnim.Toward(Look.Key(r, id), enabled && Draw.Hover(r) ? 1f : 0f, 1f / D.DurFeedback);
+            if (Draw.Repaint && h > 0.01f) Draw.Round(Bleed(r), Draw.Alpha(face, h), D.RadiusCtrl);
             return h;
         }
 
         /// <summary>줄 좌우 8 밖으로 넓힌 칸(.x8 — 호버 · 고른 · 선두 줄 면).</summary>
-        public static Rect Bleed(Rect r) => new(r.x - D35.RowBleed, r.y, r.width + D35.RowBleed * 2f, r.height);
+        public static Rect Bleed(Rect r) => new(r.x - D.RowBleed, r.y, r.width + D.RowBleed * 2f, r.height);
 
         /// <summary>
         /// 한 줄 목록 행(R5Main 빠른 실행 · 경로 목록): 44 · 아이콘 18 InkSub → 12 → 제목 14 InkTxt … 오른쪽 캡션 12 InkDim → 8 → 꺾쇠 Right 16 InkDim.
@@ -58,29 +58,29 @@ namespace CSModernUX
         /// </summary>
         public static bool Line(Rect r, string icon, string title, string caption = null, bool chevron = true, bool enabled = true)
         {
-            Hover(r, "line35", enabled, Pal.GroundRaised);
+            Hover(r, "ux.line", enabled, Pal.GroundRaised);
             if (Draw.Repaint)
             {
                 float x = r.x, right = r.xMax;
                 Color ink = enabled ? Pal.InkTxt : Pal.InkDim;
                 if (icon != null)
                 {
-                    Draw.Icon(icon, new Rect(x, Mathf.Round(r.center.y - D35.IconM * 0.5f), D35.IconM, D35.IconM), enabled ? Pal.InkSub : Pal.InkDim, D35.IconBox, D35.IconLine);
-                    x += D35.IconM + D35.RowIconGap;
+                    Draw.Icon(icon, new Rect(x, Mathf.Round(r.center.y - D.IconM * 0.5f), D.IconM, D.IconM), enabled ? Pal.InkSub : Pal.InkDim, D.IconBox, D.IconLine);
+                    x += D.IconM + D.RowIconGap;
                 }
                 if (chevron)
                 {
-                    right -= D35.IconS;
-                    Draw.Icon(Icons.Right, new Rect(right, Mathf.Round(r.center.y - D35.IconS * 0.5f), D35.IconS, D35.IconS), Pal.InkDim, D35.IconBox, D35.IconLine);
-                    right -= D35.IconTextGap;
+                    right -= D.IconS;
+                    Draw.Icon(Icons.Right, new Rect(right, Mathf.Round(r.center.y - D.IconS * 0.5f), D.IconS, D.IconS), Pal.InkDim, D.IconBox, D.IconLine);
+                    right -= D.IconTextGap;
                 }
                 if (!string.IsNullOrEmpty(caption))
                 {
-                    float cw = Mathf.Ceil(Draw.NumWidth(caption, D35.FontCaption));
-                    Draw.Num(new Rect(right - cw, r.y, cw, r.height), caption, D35.FontCaption, Pal.InkDim, TextAnchor.MiddleRight);
-                    right -= cw + D35.IconTextGap;
+                    float cw = Mathf.Ceil(Draw.NumWidth(caption, D.FontCaption));
+                    Draw.Num(new Rect(right - cw, r.y, cw, r.height), caption, D.FontCaption, Pal.InkDim, TextAnchor.MiddleRight);
+                    right -= cw + D.IconTextGap;
                 }
-                Draw.Text(new Rect(x, r.y, Mathf.Max(0f, right - x), r.height), title, D35.FontBody, ink);
+                Draw.Text(new Rect(x, r.y, Mathf.Max(0f, right - x), r.height), title, D.FontBody, ink);
             }
             return enabled && Draw.Button(r);
         }
@@ -91,11 +91,11 @@ namespace CSModernUX
         public static void Message(Rect r, Color dot, string caption, string body)
         {
             if (!Draw.Repaint) return;
-            float top = Mathf.Round(r.center.y - (D35.LineCaption + D35.KpiGap + D35.LineBody) * 0.5f);
-            StatusDot.Paint(new Vector2(r.x + D35.Dot * 0.5f, top + D35.LineCaption * 0.5f), dot);
-            float tx = r.x + D35.Dot + D35.IconTextGap;
-            Draw.Num(new Rect(tx, top, Mathf.Max(0f, r.xMax - tx), D35.LineCaption), caption, D35.FontCaption, Pal.InkDim, TextAnchor.MiddleLeft);
-            Draw.Text(new Rect(r.x, top + D35.LineCaption + D35.KpiGap, r.width, D35.LineBody), body, D35.FontBody, Pal.InkTxt);
+            float top = Mathf.Round(r.center.y - (D.LineCaption + D.KpiGap + D.LineBody) * 0.5f);
+            StatusDot.Paint(new Vector2(r.x + D.Dot * 0.5f, top + D.LineCaption * 0.5f), dot);
+            float tx = r.x + D.Dot + D.IconTextGap;
+            Draw.Num(new Rect(tx, top, Mathf.Max(0f, r.xMax - tx), D.LineCaption), caption, D.FontCaption, Pal.InkDim, TextAnchor.MiddleLeft);
+            Draw.Text(new Rect(r.x, top + D.LineCaption + D.KpiGap, r.width, D.LineBody), body, D.FontBody, Pal.InkTxt);
         }
 
         /// <summary>
@@ -106,15 +106,15 @@ namespace CSModernUX
         {
             if (Draw.Repaint)
             {
-                if (state == StepState.Now) Draw.Round(Bleed(r), Pal.GroundRaised, D35.RadiusCtrl);
-                Draw.Num(new Rect(r.x, r.y, D35.StepNumW, r.height), number, D35.FontCaption, Pal.InkDim, TextAnchor.MiddleLeft);
-                float x = r.x + D35.StepNumW;
+                if (state == StepState.Now) Draw.Round(Bleed(r), Pal.GroundRaised, D.RadiusCtrl);
+                Draw.Num(new Rect(r.x, r.y, D.StepNumW, r.height), number, D.FontCaption, Pal.InkDim, TextAnchor.MiddleLeft);
+                float x = r.x + D.StepNumW;
                 Color ic = state == StepState.Done ? Pal.SemGood : state == StepState.Now ? Pal.InkTxt : Pal.InkDim;
-                if (icon != null) Draw.Icon(icon, new Rect(x, Mathf.Round(r.center.y - D35.IconS * 0.5f), D35.IconS, D35.IconS), ic, D35.IconBox, D35.IconLine);
-                x += D35.IconS + D35.RowIconGap;
-                float cw = string.IsNullOrEmpty(caption) ? 0f : Mathf.Ceil(Draw.NumWidth(caption, D35.FontCaption));
-                if (cw > 0f) Draw.Num(new Rect(r.xMax - cw, r.y, cw, r.height), caption, D35.FontCaption, Pal.InkDim, TextAnchor.MiddleRight);
-                Draw.Text(new Rect(x, r.y, Mathf.Max(0f, r.xMax - cw - D35.IconTextGap - x), r.height), title, D35.FontBody, state == StepState.Now ? Pal.InkTxt : Pal.InkSub);
+                if (icon != null) Draw.Icon(icon, new Rect(x, Mathf.Round(r.center.y - D.IconS * 0.5f), D.IconS, D.IconS), ic, D.IconBox, D.IconLine);
+                x += D.IconS + D.RowIconGap;
+                float cw = string.IsNullOrEmpty(caption) ? 0f : Mathf.Ceil(Draw.NumWidth(caption, D.FontCaption));
+                if (cw > 0f) Draw.Num(new Rect(r.xMax - cw, r.y, cw, r.height), caption, D.FontCaption, Pal.InkDim, TextAnchor.MiddleRight);
+                Draw.Text(new Rect(x, r.y, Mathf.Max(0f, r.xMax - cw - D.IconTextGap - x), r.height), title, D.FontBody, state == StepState.Now ? Pal.InkTxt : Pal.InkSub);
             }
             return Draw.Button(r);
         }
@@ -123,16 +123,16 @@ namespace CSModernUX
         /// 상태 줄(시설 개최 상태 · 참고할 점): 56 · 아이콘 16(뜻 색 — 됨 SemGood · 참고 SemWarn · 할 일 InkDim) → 8 → 제목 14 InkTxt + 캡션 12(captionInk — InkDim 또는 SemWarn).
         /// 오른쪽 칸(폭 side — 작은 버튼 56 · 값 글)을 돌려줌 — 부르는 쪽이 버튼 · 값을 그 안에 그림.
         /// </summary>
-        public static Rect Status(Rect r, string icon, Color iconInk, string title, string caption, Color captionInk, float side = D35.StatusSideW)
+        public static Rect Status(Rect r, string icon, Color iconInk, string title, string caption, Color captionInk, float side = D.StatusSideW)
         {
             var sideR = new Rect(r.xMax - side, r.y, side, r.height);
             if (Draw.Repaint)
             {
-                float top = Mathf.Round(r.center.y - (D35.LineBody + D35.LineCaption) * 0.5f);
-                if (icon != null) Draw.Icon(icon, new Rect(r.x, top + (D35.LineBody - D35.IconS) * 0.5f, D35.IconS, D35.IconS), iconInk, D35.IconBox, D35.IconLine);
-                float x = r.x + D35.IconS + D35.IconTextGap, w = Mathf.Max(0f, sideR.x - D35.IconTextGap - x);
-                Draw.Text(new Rect(x, top, w, D35.LineBody), title, D35.FontBody, Pal.InkTxt);
-                if (!string.IsNullOrEmpty(caption)) Draw.Num(new Rect(x, top + D35.LineBody, w, D35.LineCaption), caption, D35.FontCaption, captionInk, TextAnchor.MiddleLeft);
+                float top = Mathf.Round(r.center.y - (D.LineBody + D.LineCaption) * 0.5f);
+                if (icon != null) Draw.Icon(icon, new Rect(r.x, top + (D.LineBody - D.IconS) * 0.5f, D.IconS, D.IconS), iconInk, D.IconBox, D.IconLine);
+                float x = r.x + D.IconS + D.IconTextGap, w = Mathf.Max(0f, sideR.x - D.IconTextGap - x);
+                Draw.Text(new Rect(x, top, w, D.LineBody), title, D.FontBody, Pal.InkTxt);
+                if (!string.IsNullOrEmpty(caption)) Draw.Num(new Rect(x, top + D.LineBody, w, D.LineCaption), caption, D.FontCaption, captionInk, TextAnchor.MiddleLeft);
             }
             return sideR;
         }
@@ -145,15 +145,15 @@ namespace CSModernUX
         {
             if (!Draw.Repaint) return;
             Color vi = valueInk ?? Pal.InkTxt;
-            float vw = Mathf.Ceil(figure ? Draw.NumWidth(value ?? "", D35.FontBody) : Draw.TextWidth(value ?? "", D35.FontBody));
-            if (figure) Draw.Num(r, value, D35.FontBody, vi, TextAnchor.MiddleRight);
-            else Draw.Text(r, value, D35.FontBody, vi, false, TextAnchor.MiddleRight);
-            float nw = Mathf.Ceil(Draw.TextWidth(name ?? "", D35.FontBody));
-            Draw.Text(new Rect(r.x, r.y, nw + 2f, r.height), name, D35.FontBody, Pal.InkSub);
+            float vw = Mathf.Ceil(figure ? Draw.NumWidth(value ?? "", D.FontBody) : Draw.TextWidth(value ?? "", D.FontBody));
+            if (figure) Draw.Num(r, value, D.FontBody, vi, TextAnchor.MiddleRight);
+            else Draw.Text(r, value, D.FontBody, vi, false, TextAnchor.MiddleRight);
+            float nw = Mathf.Ceil(Draw.TextWidth(name ?? "", D.FontBody));
+            Draw.Text(new Rect(r.x, r.y, nw + 2f, r.height), name, D.FontBody, Pal.InkSub);
             if (!string.IsNullOrEmpty(caption))
             {
-                float cx = r.x + nw + D35.IconTextGap;
-                Draw.Num(new Rect(cx, r.y, Mathf.Max(0f, r.xMax - vw - D35.IconTextGap - cx), r.height), caption, D35.FontCaption, Pal.InkDim, TextAnchor.MiddleLeft);
+                float cx = r.x + nw + D.IconTextGap;
+                Draw.Num(new Rect(cx, r.y, Mathf.Max(0f, r.xMax - vw - D.IconTextGap - cx), r.height), caption, D.FontCaption, Pal.InkDim, TextAnchor.MiddleLeft);
             }
             if (line) Draw.Fill(new Rect(r.x, r.yMax - 1f, r.width, 1f), Pal.Hairline);
         }

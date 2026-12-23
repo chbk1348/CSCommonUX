@@ -1,43 +1,39 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
+using D = CSModernUX.CSModernDesign;
 
 namespace CSModernUX
 {
-    /// <summary>
-    /// CSModernUX.Stepper — − 값 +(시안 'CSModernUX.Stepper'): 알약 홈(Look.Pill · 안쪽 4 · 사이 4 · 반지름 = 높이/2) 안에 원 단추 둘(Look.PillNeutral 면 · Look.PillNeutralInk − + 18)
-    /// · 가운데 값(14 굵게 Look.BarInk). 끝이면 그쪽 단추 꺼짐(동작 null — 면 없이 Look.IconOffInk). 누르면 0.95배. 시안 값 칸 최소 폭 76.
-    /// </summary>
+    /// <summary>값 올리고 내리기: 보통 단추 32 둘 + 값 글. 끝값이면 그쪽 단추 꺼짐.</summary>
     public static class Stepper
     {
-        public const float Pad = 4f, Gap = 4f, Icon = 18f, Stroke = 2f, Font = 14f, ValueMinW = 76f, PressScale = 0.95f;
+        public const float Pad = 4f, Gap = 4f, ValueMinW = 76f;
 
-        /// <param name="enabled">false = 잠금(두 단추 꺼짐 · 값 흐린 글, 예: 다른 설정이 값을 정하는 동안).</param>
-        /// <param name="canMinus">false = 최소 끝(− 꺼짐). minus 가 null 이어도 꺼짐(예전 방식).</param>
-        /// <param name="canPlus">false = 최대 끝(+ 꺼짐). plus 가 null 이어도 꺼짐.</param>
+        /// <summary>칸 r 안에 [−] 값 [+]. minus · plus 가 null 이면 그쪽 꺼짐, enabled = false 면 둘 다 꺼짐.</summary>
         public static void In(Rect r, string value, Action minus, Action plus, string minusTip = null, string plusTip = null, bool enabled = true, bool canMinus = true, bool canPlus = true)
         {
-            if (Draw.Repaint) Draw.Round(r, Look.Pill, r.height * 0.5f);
-            float s = r.height - Pad * 2f;
-            if (Round(new Rect(r.x + Pad, r.y + Pad, s, s), Icons.Minus, minusTip, enabled && canMinus && minus != null)) minus();
-            if (Draw.Repaint) Draw.TextPill(new Rect(r.x + Pad + s + Gap, r.y, Mathf.Max(0f, r.width - (Pad + s + Gap) * 2f), r.height), value, Font, enabled ? Look.BarInk : Look.OffText, true, TextAnchor.MiddleCenter);
-            if (Round(new Rect(r.xMax - Pad - s, r.y + Pad, s, s), Icons.Plus, plusTip, enabled && canPlus && plus != null)) plus();
+            float s = r.height - Pad * 2f, y = r.y + Pad;
+            if (IconButton.Paint(new Rect(r.x + Pad, y, s, s), Icons.Minus, minusTip, Tone.Neutral, D.IconS, enabled && canMinus && minus != null)) minus();
+            if (Draw.Repaint)
+                Draw.TextFit(new Rect(r.x + Pad + s + Gap, r.y, Mathf.Max(0f, r.width - (Pad + s + Gap) * 2f), r.height), value, D.FontBody, enabled ? Pal.InkTxt : Pal.InkDim, false, TextAnchor.MiddleCenter);
+            if (IconButton.Paint(new Rect(r.xMax - Pad - s, y, s, s), Icons.Plus, plusTip, Tone.Neutral, D.IconS, enabled && canPlus && plus != null)) plus();
         }
 
-        /// <summary>원 단추(켜짐 = 회색 원 · 꺼짐 = 면 없이 흐린 아이콘). 누르면 true.</summary>
-        static bool Round(Rect b, string icon, string tip, bool enabled)
+        public static float Width => D.StepperValueW + D.StepperGap + D.StepperBtn * 2f + D.StepperGap;
+
+        /// <summary>오른쪽 끝 right 에 값 [−][+] 을 놓고 −1 · 0 · +1 을 돌려줌.</summary>
+        public static int Paint(float right, float cy, string value, bool canMinus = true, bool canPlus = true, string minusTip = null, string plusTip = null, Surface.Kind on = Surface.Kind.Card)
         {
-            int key = Look.Key(b, "stepper", icon);
-            float pr = Look.Press(key, b, enabled);
+            float b = D.StepperBtn, y = Mathf.Round(cy - b * 0.5f);
+            int d = 0;
+            if (IconButton.Paint(new Rect(right - b, y, b, b), Icons.Plus, plusTip, Tone.Neutral, D.IconS, canPlus, on)) d = 1;
+            if (IconButton.Paint(new Rect(right - b * 2f - D.StepperGap, y, b, b), Icons.Minus, minusTip, Tone.Neutral, D.IconS, canMinus, on)) d = -1;
             if (Draw.Repaint)
             {
-                Draw.BeginScale(b.center, Look.PressScale(pr, PressScale));
-                if (enabled) Draw.Round(b, Look.PillRaised, b.height * 0.5f);
-                Draw.Icon(icon, new Rect(Mathf.Round(b.center.x - Icon * 0.5f), Mathf.Round(b.center.y - Icon * 0.5f), Icon, Icon), enabled ? Look.PillNeutralInk : Look.IconOffInk, 24f, Stroke);
-                Draw.EndScale();
+                float vr = right - b * 2f - D.StepperGap * 2f;
+                Draw.Num(new Rect(vr - D.StepperValueW, Mathf.Round(cy - D.LineBody * 0.5f), D.StepperValueW, D.LineBody), value, D.FontBody, Pal.InkTxt, TextAnchor.MiddleRight);
             }
-            CSModernUX.CSModernToolbar.Tip(b, tip);
-            return enabled && Draw.Button(b);
+            return d;
         }
     }
 }

@@ -145,11 +145,11 @@ namespace CSModernUX
         public static void Paint(string d, Rect r, Color c)
         {
             float s = Stage(r.width);
-            Draw.Icon(d, new Rect(r.x + (r.width - s) * 0.5f, r.y + (r.height - s) * 0.5f, s, s), c, CSModernDesign35.IconBox, CSModernDesign35.IconLine);
+            Draw.Icon(d, new Rect(r.x + (r.width - s) * 0.5f, r.y + (r.height - s) * 0.5f, s, s), c, CSModernDesign.IconBox, CSModernDesign.IconLine);
         }
 
         /// <summary>칸 폭 → 아이콘 크기 단계(12 · 16 · 18 · 24).</summary>
         public static float Stage(float width) =>
-            width < 14f ? CSModernDesign35.IconXs : width < 17f ? CSModernDesign35.IconS : width < 21f ? CSModernDesign35.IconM : CSModernDesign35.IconL;
+            width < 14f ? CSModernDesign.IconXs : width < 17f ? CSModernDesign.IconS : width < 21f ? CSModernDesign.IconM : CSModernDesign.IconL;
     }
 }

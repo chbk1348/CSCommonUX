@@ -1,30 +1,21 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
+using D = CSModernUX.CSModernDesign;
 
 namespace CSModernUX
 {
-    /// <summary>
-    /// CSModernUX.Slider — 끌기 막대(시안 'CSModernUX.Slider'): 막대 4(반지름 2 · 빈 쪽 Look.PillLine · 채운 쪽 fill — 보통 Look.PastelStrong) · 손잡이 16 Look.Knob 원 + fill 2px 테두리(그림자 없음),
-    /// 호버 18 + fill 18% 고리 6, 끄는 중 고리 8(28%) + 값 말풍선(bubble). 12단계 이하는 2 × 2 눈금(채운 쪽 Look.Knob · 빈 쪽 Look.KnobOff), 꺼짐 40%.
-    /// 손잡이 크기는 0.1초로 바뀜. 호버 중 ← → 키로 한 단계. 손을 떼면 released.
-    /// </summary>
+    /// <summary>끌기 막대: 홈 4 · 손잡이 16. 호버 중 ← → 키로 한 단계. 손을 떼면 released. 값 글은 부르는 쪽.</summary>
     public static class Slider
     {
-        const float TrackH = 4f, Knob = 8f, KnobHover = 9f, Border = 2f, RingHover = 6f, RingDrag = 8f, Tick = 2f, MaxTicks = 12f;
-        const float OffAlpha = 0.4f, HoverAlpha = 0.18f, DragAlpha = 0.28f, GrowSeconds = 0.1f;
-
         static bool sliding;
         static int slideKey;
 
         /// <summary>끄는 중(지도 도구가 클릭을 가져가지 않게).</summary>
         public static bool Sliding => sliding && Input.GetMouseButton(0);
 
-        public static float In(Rect r, float value, float min, float max, float step, Color fill, out bool released) =>
-            In(r, value, min, max, step, fill, out released, null);
+        public static float In(Rect r, float value, float min, float max, float step, out bool released, bool enabled = true) =>
+            In(r, value, min, max, step, Pal.InkSub, out released, enabled);
 
-        /// <summary>bubble = 끄는 중 손잡이 위 말풍선 글(null 이면 없음), enabled = false 면 흐리게 · 입력 없음.</summary>
-        public static float In(Rect r, float value, float min, float max, float step, Color fill, out bool released, string bubble, bool enabled = true)
+        public static float In(Rect r, float value, float min, float max, float step, Color fill, out bool released, bool enabled = true)
         {
             released = false;
             int key;
@@ -69,41 +60,12 @@ namespace CSModernUX
                         break;
                 }
             }
-            bool drag = sliding && slideKey == key;
-            float grow = CSModernAnim.Toward(key ^ 0x2545f491, drag ? 1f : 0f, 1f / GrowSeconds);
             if (!Draw.Repaint) return value;
-
-            float old = Draw.Opacity;
-            if (!enabled) Draw.Opacity = old * OffAlpha;
-            float t = max > min ? Mathf.Clamp01((value - min) / (max - min)) : 0f;
-            var track = new Rect(r.x, Mathf.Round(r.center.y - TrackH * 0.5f), r.width, TrackH);
-            Draw.Round(track, Look.PillLine, TrackH * 0.5f);
-            if (t > 0f) Draw.Round(new Rect(track.x, track.y, Mathf.Max(TrackH, track.width * t), TrackH), fill, TrackH * 0.5f);
-            // 단계 눈금(12단계 이하): 2 × 2, 채운 쪽은 손잡이 색 · 빈 쪽은 흐린 회색
-            if (step > 0f && max > min && (max - min) / step <= MaxTicks)
-            {
-                int n = Mathf.RoundToInt((max - min) / step);
-                for (int i = 0; i <= n; i++)
-                {
-                    float tt = i / (float)n;
-                    var c = new Rect(Mathf.Round(track.x + track.width * tt - Tick * 0.5f), Mathf.Round(track.center.y - Tick * 0.5f), Tick, Tick);
-                    Draw.Fill(c, tt <= t + 0.001f ? Look.Knob : Look.KnobOff);
-                }
-            }
-            var knob = new Vector2(Mathf.Round(track.x + track.width * t), track.center.y);
-            float rad = Mathf.Lerp(Knob, KnobHover, grow);
-            if (drag) Draw.Dot(knob, rad + RingDrag, Draw.Alpha(fill, DragAlpha));
-            else if (grow > 0.01f) Draw.Dot(knob, rad + RingHover, Draw.Alpha(fill, HoverAlpha * grow));
-            Draw.Dot(knob, rad, fill);
-            Draw.Dot(knob, rad - Border, Look.Knob);
-            if (drag && !string.IsNullOrEmpty(bubble))
-            {
-                float bw = Draw.TextWidth(bubble, 12f, true) + 16f;
-                var b = new Rect(Mathf.Round(knob.x - bw * 0.5f), Mathf.Round(knob.y - rad - RingDrag - 22f), bw, 20f);
-                Draw.Round(b, fill, b.height * 0.5f);
-                Draw.Text(b, bubble, 12f, Draw.On(fill), true, TextAnchor.MiddleCenter);
-            }
-            Draw.Opacity = old;
+            float t = max > min ? Mathf.Clamp01((value - min) / (max - min)) : 0f, h = D.SliderTrackH, k = D.SliderKnob * 0.5f;
+            var track = new Rect(r.x, Mathf.Round(r.center.y - h * 0.5f), r.width, h);
+            Draw.Round(track, Pal.GroundRaised, h * 0.5f);
+            if (t > 0f) Draw.Round(new Rect(track.x, track.y, Mathf.Max(h, track.width * t), h), enabled ? fill : Pal.InkDim, h * 0.5f);
+            Draw.Dot(new Vector2(Mathf.Clamp(track.x + track.width * t, r.x + k, r.xMax - k), track.center.y), k, enabled ? Pal.InkTxt : Pal.InkDim);
             return value;
         }
     }

@@ -2,20 +2,17 @@ using System;
 using System.Collections.Generic;
 using ColossalFramework.UI;
 using UnityEngine;
-using D35 = CSModernUX.CSModernDesign35;
+using D = CSModernUX.CSModernDesign;
 
 namespace CSModernUX
 {
     /// <summary>
-    /// 게임 설정 화면 안 모드 패널(디자인 아티팩트 '게임 설정 메뉴 · F1 모드 옵션' 보드).
-    /// 게임 UI 패널은 자리만 잡고(투명 · 클릭 받기), 내용은 그 화면 자리에 IMGUI CSModern 컴포넌트로 그림 —
-    /// F1 창과 같은 부품이라 모양이 늘 같음(게임 UI 는 색 알파를 버려 따로 흉내 내면 어긋났음).
-    /// 머리(로고 · 이름 · 판 · 상태 · 업데이트 내역) → CSModernUX.Tabs → 탭마다 스크롤되는 카드 묶음.
+    /// 게임 설정 화면 안 모드 패널. 게임 UI 패널은 자리만 잡고(투명 · 클릭 받기), 내용은 그 자리에 IMGUI 부품으로 그림 — 모드 창과 같은 모양.
     /// 이어받는 쪽은 Build 에서 AddPage · page.Section · section.Toggle/Steps/Slider/Button/Info/Note 로 짓고, 값은 그릴 때마다 읽음.
     /// </summary>
     public abstract class CSModernOptionsPanel : UIPanel
     {
-        const float Pad = CSModernDesign.PanelPad, HeadH = CSModernDesign.PanelHeadH, TabBarH = CSModernUX.Tabs.H + CSModernUX.Tabs.Pad * 2f, Gap = CSModernDesign.PanelGap;
+        const float Pad = D.PanelPad, HeadH = D.PanelHeadH, TabBarH = Tabs.H + Tabs.Pad * 2f, Gap = D.PanelGap;
 
         readonly List<CSModernPage> pages = new();
         int cur;
@@ -29,12 +26,8 @@ namespace CSModernUX
 
         protected virtual string Title => CSModernModBase.Instance?.BaseName ?? "";
 
-        /// <summary>3.5 창 설정 화면 꼴(3.8.10, 기본 꺼짐): 카드 · 우물 없이 묶음 사이 선만, 큰 제목, 줄 64, 3.5 부품. 켜면 강조 색 두 개도 정함.</summary>
-        protected virtual bool Flat35(out Color accent, out Color onAccent)
-        {
-            accent = onAccent = default;
-            return false;
-        }
+        /// <summary>강조 색과 그 위 글 색(안 정하면 모드 팔레트).</summary>
+        protected virtual void Accents(out Color accent, out Color onAccent) => accent = onAccent = default;
 
         protected abstract void Build();
 
@@ -130,7 +123,7 @@ namespace CSModernUX
                 if (r.width < 100f || r.height < 100f) return;
                 CSModernToolbar.ClearTip();
                 DrawPanel(r);
-                CSModernUX.Select.Flush();
+                Select.Flush();
                 CSModernToolbar.DrawTip();
                 Draw.EndInput();
             }
@@ -142,27 +135,22 @@ namespace CSModernUX
 
         void DrawPanel(Rect r)
         {
-            if (Draw.Repaint)
-            {
-                Draw.Round(r, Pal.Win, CSModernDesign.RadiusWindow);
-            }
+            if (Draw.Repaint) Draw.Round(r, Pal.Win, D.RadiusWindow);
             DrawHead(new Rect(r.x, r.y, r.width, HeadH));
 
-            float ty = r.y + HeadH + 3f + 12f;
+            float ty = r.y + HeadH + 12f;
             var labels = new string[pages.Count];
             for (int i = 0; i < pages.Count; i++) labels[i] = pages[i].Name;
-            CSModernUX.Tabs.At(r.x + Pad, ty + TabBarH * 0.5f, null, labels, cur, null, null, null, true, i =>
+            Tabs.At(r.x + Pad, ty + TabBarH * 0.5f, null, labels, cur, null, null, null, true, i =>
             {
                 cur = i;
-                CSModernUX.Select.Close();
+                Select.Close();
             }, r.width - Pad * 2f);
 
             float top = ty + TabBarH + 12f;
-            // CSModernUX.Section: 좌우 · 아래 PanelPad 안쪽에 우물(바탕 창 띠) — 그 안에 플레이트
             var view = new Rect(r.x + Pad, top, r.width - Pad * 2f, r.yMax - Pad - top);
-            Surface.Flat = Flat35(out CSModernSection.Accent, out CSModernSection.OnAccent);
-            try { pages[cur].Draw(view); }
-            finally { Surface.Flat = false; }
+            Accents(out CSModernSection.Accent, out CSModernSection.OnAccent);
+            pages[cur].Draw(view);
         }
 
         void DrawHead(Rect h)
@@ -179,47 +167,40 @@ namespace CSModernUX
                 }
                 else if (!string.IsNullOrEmpty(LogoIcon))
                 {
-                    var tile = new Rect(x, cy - CSModernDesign.PanelMarkSize * 0.5f, CSModernDesign.PanelMarkSize, CSModernDesign.PanelMarkSize);
-                    Draw.Round(tile, Draw.Alpha(Pal.Primary, 0.14f), CSModernDesign.PanelMarkRadius);
-                    float ip = (CSModernDesign.PanelMarkSize - CSModernDesign.PanelMarkIcon) * 0.5f;
-                    Draw.Icon(LogoIcon, new Rect(tile.x + ip, tile.y + ip, CSModernDesign.PanelMarkIcon, CSModernDesign.PanelMarkIcon), Pal.Primary, 24f, 2f);
+                    var tile = new Rect(x, cy - D.PanelMarkSize * 0.5f, D.PanelMarkSize, D.PanelMarkSize);
+                    Draw.Round(tile, Draw.Alpha(Pal.Primary, 0.14f), D.PanelMarkRadius);
+                    float ip = (D.PanelMarkSize - D.PanelMarkIcon) * 0.5f;
+                    Draw.Icon(LogoIcon, new Rect(tile.x + ip, tile.y + ip, D.PanelMarkIcon, D.PanelMarkIcon), Pal.Primary, 24f, 2f);
                 }
-                // UX 1.1: 머리 띠 = 모드 주 색(라이트 모드엔 Accent 가 파랑이라 청록 모드와 안 맞았음)
-                Draw.Round(new Rect(h.x, h.yMax, h.width, 3f), Pal.Primary, 0f);
+                Draw.Fill(new Rect(h.x + Pad, h.yMax, h.width - Pad * 2f, 1f), Pal.DividerFlat);
             }
             // 로고 없는 모드는 자리를 비우지 않음(예전엔 모든 모드에 'F1' 글이 찍혔음)
             if (Logo != null) x += 80f + 12f;
-            else if (!string.IsNullOrEmpty(LogoIcon)) x += CSModernDesign.PanelMarkSize + 12f;
+            else if (!string.IsNullOrEmpty(LogoIcon)) x += D.PanelMarkSize + 12f;
             float tw = Mathf.Ceil(Draw.TextWidth(Title, 17f, true));
             if (Draw.Repaint) Draw.Text(new Rect(x, h.y, tw + 2f, h.height), Title, 17f, Pal.Txt, true);
             x += tw + 12f;
             if (mod != null)
             {
-                bool dev = mod.Channel != "안정";
-                float bw = CSModernUX.Button.Width(Icons.Info, "업데이트 내역", true);
-                // 뱃지는 업데이트 내역 단추 앞 12 까지만: 자리가 모자라면 뒤 뱃지부터 그리지 않음(겹침 방지)
-                float limit = h.xMax - 16f - bw - 12f;
-                bool ok = mod.Patched;
-                string[] bt = { mod.VersionText + " · " + mod.Channel, ok ? "정상" : "Harmony 없음", "CSModernUX " + CSModernModBase.UXVersion };
-                Color[] bc = { dev ? Pal.Warn : Pal.DoneInk, ok ? Pal.Teal : Pal.Warn, Pal.Sub };
-                for (int i = 0; i < bt.Length; i++)
-                {
-                    float w = CSModernUX.Badge.At(x, cy, bt[i], bc[i], null, false);
-                    if (x + w > limit) break;
-                    x += CSModernUX.Badge.At(x, cy, bt[i], bc[i]) + 8f;
-                }
-                CSModernUX.Button.In(new Rect(h.xMax - 16f - bw, cy - CSModernDesign.ActionHeightSmall * 0.5f, bw, CSModernDesign.ActionHeightSmall),
+                float bw = Button.Width(Icons.Info, "업데이트 내역", true), limit = h.xMax - 16f - bw - 12f;
+                string version = mod.Channel == "안정" ? mod.VersionText : mod.VersionText + " · " + mod.Channel;
+                float vw = Mathf.Ceil(Draw.TextWidth(version, D.FontMin, false));
+                if (Draw.Repaint && x + vw <= limit) Draw.Text(new Rect(x, h.y, vw + 2f, h.height), version, D.FontMin, Pal.Sub);
+                x += vw + 12f;
+                if (!mod.Patched && x + Badge.At(x, cy, "Harmony 없음", Pal.Warn, null, false) <= limit) Badge.At(x, cy, "Harmony 없음", Pal.Warn);
+                Button.In(new Rect(h.xMax - 16f - bw, cy - D.ActionHeightSmall * 0.5f, bw, D.ActionHeightSmall),
                     Icons.Info, "업데이트 내역", null, Tone.Neutral, null, mod.Releases != null, CSModernChangelog.ShowAll);
             }
         }
     }
 
-    /// <summary>탭 하나: 우물(CSModernUX.Section 바탕 창 띠) 안에 안내 글 · 플레이트를 위에서 아래로 쌓고 스크롤.</summary>
+    /// <summary>탭 하나: 안내 글과 묶음을 위에서 아래로 쌓고 스크롤.</summary>
     public sealed class CSModernPage
     {
         public readonly string Name;
         readonly List<object> items = new();
         float scroll, contentH;
+        const float ScrollGutter = 12f; // 오른쪽 스크롤 막대 자리
 
         internal CSModernPage(string name) => Name = name;
 
@@ -230,77 +211,67 @@ namespace CSModernUX
             contentH = was.contentH;
         }
 
-        /// <summary>플레이트 하나(제목 칩 · 설명 · 줄). top = 예전 제목 앞 막대 색(새 디자인엔 없음 — 호출 모양만 지킴).</summary>
-        public CSModernSection Section(string title, string desc = null, Color? top = null)
+        /// <summary>묶음 하나. desc 는 제목 오른쪽 짧은 글(자리가 모자라면 안 보임).</summary>
+        public CSModernSection Section(string title, string desc = null)
         {
-            var s = new CSModernSection(title, desc, top);
+            var s = new CSModernSection(title, desc);
             items.Add(s);
             return s;
         }
 
-        /// <summary>플레이트 밖 안내 글.</summary>
+        /// <summary>묶음 밖 안내 글.</summary>
         public void Note(string text) => items.Add(text);
 
         internal void Draw(Rect view)
         {
-            bool flat = Surface.Flat;
-            float pad = flat ? 0f : CSModernUX.Section.WellPad, gap = flat ? D35.GroupGap : CSModernUX.Section.Gap;
-            var inner = new Rect(view.x + pad, view.y + pad, view.width - pad * 2f, view.height - pad * 2f);
-            float w = inner.width;
+            const float gap = D.GroupGap;
+            float w = view.width - ScrollGutter;
             var e = Event.current;
             if (e.type == EventType.ScrollWheel && CSModernUX.Draw.Hover(view))
             {
                 scroll += e.delta.y * 20f;
-                CSModernUX.Select.Close();
+                Select.Close();
                 e.Use();
             }
-            var bar = new Rect(inner.x, inner.y, view.xMax - inner.x, inner.height); // 막대는 우물 여백(오른쪽 끝)에
-            if (CSModernUX.ScrollBar.Handle(bar, contentH, ref scroll)) CSModernUX.Select.Close();
-            scroll = Mathf.Clamp(scroll, 0f, Mathf.Max(0f, contentH - inner.height));
+            var bar = view;
+            if (ScrollBar.Handle(bar, contentH, ref scroll)) Select.Close();
+            scroll = Mathf.Clamp(scroll, 0f, Mathf.Max(0f, contentH - view.height));
 
-            if (!flat) CSModernUX.Section.Well(view);
             // 부드러운 스크롤: 휠은 목표(scroll)를 바꾸고 그림 · 입력은 다가가는 값(shown)으로
-            float shown = CSModernUX.CSModernAnim.Smooth(CSModernUX.CSModernAnim.Key("options.page", Name), scroll, 16f);
-            CSModernUX.Draw.BeginClip(inner, new Vector2(0f, shown));
+            float shown = CSModernAnim.Smooth(CSModernAnim.Key("options.page", Name), scroll, 16f);
+            CSModernUX.Draw.BeginClip(view, new Vector2(0f, shown));
             float y = 0f;
             foreach (var it in items)
             {
                 if (it is string note)
                 {
-                    float nh = CSModernUX.Draw.TextHeight(note, 12f, w - CSModernUX.Section.Pad * 2f);
+                    float nh = CSModernUX.Draw.TextHeight(note, 12f, w - D.CardPad * 2f);
                     if (CSModernUX.Draw.Repaint)
-                        CSModernUX.Draw.Text(new Rect(CSModernUX.Section.Pad, y, w - CSModernUX.Section.Pad * 2f, nh), note, 12f, Pal.Sub, false, TextAnchor.UpperLeft, true);
+                        CSModernUX.Draw.Text(new Rect(D.CardPad, y, w - D.CardPad * 2f, nh), note, 12f, Pal.Sub, false, TextAnchor.UpperLeft, true);
                     y += nh + gap;
                 }
                 else if (it is CSModernSection s)
                 {
                     float sh = s.Measure(w);
                     // 보이는 칸만 그림(재기는 늘)
-                    if (y + sh >= shown - 40f && y <= shown + inner.height + 40f) s.Draw(new Rect(0f, y, w, sh));
+                    if (y + sh >= shown - 40f && y <= shown + view.height + 40f) s.Draw(new Rect(0f, y, w, sh));
                     y += sh + gap;
                 }
             }
             contentH = Mathf.Max(0f, y - gap);
             CSModernUX.Draw.EndClip();
 
-            CSModernUX.ScrollBar.Paint(bar, contentH, scroll);
+            ScrollBar.Paint(bar, contentH, scroll);
         }
     }
 
-    /// <summary>
-    /// 섹션 하나(CSModernUX.Section 플레이트): 제목 = 파스텔 칩(표시용) · 설명 · 줄. 줄 = 알약 행(최소 44 · 호버 없음 · 헤어라인 없음),
-    /// 왼쪽 = 이름(14) · 설명(12, 흐림), 오른쪽 = 부품.
-    /// </summary>
+    /// <summary>묶음 하나: 제목과 줄. 줄은 왼쪽에 이름(14) · 설명(12), 오른쪽에 부품.</summary>
     public sealed class CSModernSection
     {
-        const float RowIn = 0f; // 글 · 부품이 제목 칩 왼쪽 끝 선에 맞음(안쪽 여백 없음)
-
-        /// <summary>Flat35 패널의 강조 색(패널이 그리기 직전에 정함).</summary>
+        /// <summary>강조 색(패널이 그리기 직전에 정함).</summary>
         internal static Color Accent, OnAccent;
 
-        static float Pad => Surface.Flat ? D35.CardPad : CSModernUX.Section.Pad;
-        static float RowPad => Surface.Flat ? D35.Step8 : CSModernDesign.CardRowPad;
-        static float RowMin => Surface.Flat ? D35.RowSettingDesc : CSModernUX.Section.RowH;
+        const float Pad = D.CardPad, RowPad = D.Step8, RowMin = D.RowSettingDesc;
 
         enum Kind { Toggle, Steps, Slider, Button, Info, Note, Progress }
 
@@ -330,8 +301,7 @@ namespace CSModernUX
         readonly string title, desc;
         readonly List<Row> rows = new();
 
-        // bar = 예전 제목 앞 막대 색(새 플레이트엔 없음 — 호출 모양만 지킴)
-        internal CSModernSection(string title, string desc, Color? bar)
+        internal CSModernSection(string title, string desc)
         {
             this.title = title;
             this.desc = desc;
@@ -369,22 +339,22 @@ namespace CSModernUX
         public void Note(string text, Color? color = null) =>
             rows.Add(new Row { Kind = Kind.Note, Desc = text, NoteColor = color ?? Pal.Sub });
 
-        /// <summary>3.5 꼴에서 이름 칸이 RowLabelMinW 넘게 남으면 고르기 칸을 펼침, 아니면 선택 상자.</summary>
-        static bool Segments(Row r, float inner) => Surface.Flat && inner - Segmented35.Width(r.Steps) - 16f >= D35.RowLabelMinW;
+        /// <summary>이름 칸이 RowLabelMinW 넘게 남으면 고르기 칸을 펼침, 아니면 선택 상자.</summary>
+        static bool Segments(Row r, float inner) => inner - Segmented.Width(r.Steps) - 16f >= D.RowLabelMinW;
 
         static float RightWidth(Row r, float inner) => r.Kind switch
         {
-            Kind.Toggle => Surface.Flat ? D35.SwitchW : 46f,
-            Kind.Steps => Segments(r, inner) ? Segmented35.Width(r.Steps) : 220f,
+            Kind.Toggle => D.SwitchW,
+            Kind.Steps => Segments(r, inner) ? Segmented.Width(r.Steps) : 220f,
             Kind.Slider => r.Steps != null && r.Steps.Length > 0 ? 430f : 300f,
-            Kind.Button => (Surface.Flat ? Button35.Width(null, r.Text, true) : CSModernUX.Button.Width(null, r.Text)) + ButtonValueWidth(r),
+            Kind.Button => CSModernUX.Button.Width(null, r.Text, true) + ButtonValueWidth(r),
             Kind.Info => 220f + InfoBadgeWidth(r),
             Kind.Progress => 300f,
             _ => 0f,
         };
 
         // 값 왼쪽에 붙는 배지 몫(배지 + 8) — 이름 글 폭에서 빼야 값이 이름 위로 겹치지 않음
-        static float InfoBadgeWidth(Row r) => string.IsNullOrEmpty(r.Badge) ? 0f : CSModernUX.Badge.At(0f, 0f, r.Badge, r.BadgeColor, null, false) + 8f;
+        static float InfoBadgeWidth(Row r) => string.IsNullOrEmpty(r.Badge) ? 0f : Badge.At(0f, 0f, r.Badge, r.BadgeColor, null, false) + 8f;
 
         // 단추 왼쪽 값 글 몫(글 폭 + 12, 막대 · 값 알약 사이와 같음) — 값이 없으면 0 이라 예전 단추 줄과 같아요
         const float ButtonValueGap = 12f, ButtonValueFont = 12f;
@@ -401,13 +371,13 @@ namespace CSModernUX
             Kind.Info => 24f,
             Kind.Progress => 24f,
             Kind.Note => 0f,
-            _ => CSModernDesign.ActionHeight,
+            _ => D.ActionHeight,
         };
 
         // inner = 행 폭(알약) — 글 · 부품은 그 안 좌우 RowIn 안쪽
         float TextWidth(Row r, float inner)
         {
-            float rw = RightWidth(r, inner), w = inner - RowIn * 2f;
+            float rw = RightWidth(r, inner), w = inner;
             return rw > 0f ? w - rw - 16f : w;
         }
 
@@ -424,68 +394,30 @@ namespace CSModernUX
 
         bool HasTitle => !string.IsNullOrEmpty(title);
 
-        // 부설명 알약은 말줄임 없이 다 들어갈 때만(제목 행 45% 안). 길면 제목 아래 글로 줄바꿈해 다 보임
-        bool DescInPill(float inner) => HasTitle && CSModernUX.Section.SubFits(inner, title, desc);
-        bool DescAsText(float inner) => !string.IsNullOrEmpty(desc) && !DescInPill(inner);
-
-        /// <summary>몸통(설명 + 줄) 높이.</summary>
-        float BodyHeight(float inner)
-        {
-            float h = 0f;
-            if (DescAsText(inner)) h += CSModernUX.Draw.TextHeight(desc, 12f, inner - RowIn * 2f) + CSModernUX.Section.HeadGap;
-            foreach (var r in rows) h += RowHeight(r, inner);
-            return h;
-        }
-
-        // 제목 칩 높이: 한 줄 32, 긴 제목은 글 한 단계 → 두 줄(Section.HeadHeight — 말줄임 없음)
-        float Head(float inner) => HasTitle ? CSModernUX.Section.HeadHeight(title, inner) + CSModernUX.Section.HeadGap : 0f;
-
         internal float Measure(float width)
         {
-            float inner = width - Pad * 2f;
-            if (Surface.Flat)
-            {
-                float body = 0f;
-                foreach (var r in rows) body += RowHeight(r, inner);
-                return Surface.Height(Surface.Kind.Card, body, HasTitle);
-            }
-            return Pad + Head(inner) + BodyHeight(inner) + CSModernUX.Section.PadBottom;
+            float body = 0f;
+            foreach (var r in rows) body += RowHeight(r, width - Pad * 2f);
+            return Surface.Height(Surface.Kind.Card, body, HasTitle);
         }
 
         internal void Draw(Rect card)
         {
-            float inner = card.width - Pad * 2f, x = card.x + Pad, by = card.y + Pad;
-            if (Surface.Flat)
-            {
-                var c = Surface.Frame(card, Surface.Kind.Card);
-                if (HasTitle) by = Surface.Head(c, Surface.Kind.Card, title, desc);
-            }
-            else CSModernUX.Section.Frame(card);
-            if (HasTitle && !Surface.Flat)
-            {
-                CSModernUX.Section.Title(new Rect(x, by, inner, CSModernUX.Section.HeadHeight(title, inner)), title, DescInPill(inner) ? desc : null);
-                by += Head(inner);
-            }
-            if (!Surface.Flat && DescAsText(inner))
-            {
-                float dh = CSModernUX.Draw.TextHeight(desc, 12f, inner - RowIn * 2f);
-                if (CSModernUX.Draw.Repaint) CSModernUX.Draw.Text(new Rect(x + RowIn, by, inner - RowIn * 2f, dh), desc, 12f, Pal.Sub, false, TextAnchor.UpperLeft, true);
-                by += dh + CSModernUX.Section.HeadGap;
-            }
+            float inner = card.width - Pad * 2f, y = card.y + Pad;
+            var c = Surface.Frame(card, Surface.Kind.Card);
+            if (HasTitle) y = Surface.Head(c, Surface.Kind.Card, title, CSModernUX.Section.SubFits(inner, title, desc) ? desc : null);
             foreach (var r in rows)
             {
                 float rh = RowHeight(r, inner);
-                DrawRow(r, new Rect(x, by, inner, rh), inner);
-                by += rh;
+                DrawRow(r, new Rect(card.x + Pad, y, inner, rh), inner);
+                y += rh;
             }
         }
 
-        void DrawRow(Row r, Rect pill, float inner)
+        void DrawRow(Row r, Rect row, float inner)
         {
-            var row = new Rect(pill.x + RowIn, pill.y, pill.width - RowIn * 2f, pill.height);
             float top = row.y + RowPad, body = row.height - RowPad * 2f, cy = top + body * 0.5f;
             float lw = TextWidth(r, inner);
-            bool flat = Surface.Flat;
 
             if (CSModernUX.Draw.Repaint)
             {
@@ -497,11 +429,11 @@ namespace CSModernUX
                     if (!string.IsNullOrEmpty(r.Label))
                     {
                         float lh = CSModernUX.Draw.TextHeight(r.Label, 14f, lw);
-                        CSModernUX.Draw.Text(new Rect(row.x, ty, lw, lh), r.Label, 14f, flat ? Pal.InkTxt : Pal.Txt, false, TextAnchor.UpperLeft, true);
+                        CSModernUX.Draw.Text(new Rect(row.x, ty, lw, lh), r.Label, 14f, Pal.InkTxt, false, TextAnchor.UpperLeft, true);
                         ty += lh + 2f;
                     }
                     if (!string.IsNullOrEmpty(r.Desc))
-                        CSModernUX.Draw.Text(new Rect(row.x, ty, lw, CSModernUX.Draw.TextHeight(r.Desc, 12f, lw)), r.Desc, 12f, flat ? Pal.InkDim : Pal.Dim, false, TextAnchor.UpperLeft, true);
+                        CSModernUX.Draw.Text(new Rect(row.x, ty, lw, CSModernUX.Draw.TextHeight(r.Desc, 12f, lw)), r.Desc, 12f, Pal.InkDim, false, TextAnchor.UpperLeft, true);
                 }
             }
 
@@ -511,7 +443,7 @@ namespace CSModernUX
                 case Kind.Toggle:
                 {
                     bool on = r.GetBool();
-                    if (flat ? Switch35.Paint(Switch35.At(row), on, Accent, OnAccent) : CSModernUX.Switch.In(new Rect(rx, Mathf.Round(cy - CSModernDesign.SwitchH * 0.5f), CSModernDesign.SwitchW, CSModernDesign.SwitchH), on)) Safe(() => r.SetBool(!on), r.Label);
+                    if (Switch.In(Switch.At(row), on, Accent, OnAccent)) Safe(() => r.SetBool(!on), r.Label);
                     break;
                 }
                 case Kind.Steps:
@@ -519,38 +451,36 @@ namespace CSModernUX
                     int cur = Mathf.Clamp(r.GetStep(), 0, r.Steps.Length - 1);
                     if (Segments(r, inner))
                     {
-                        Segmented35.Paint(new Rect(rx, Mathf.Round(cy - D35.SegH * 0.5f), rw, D35.SegH), r.Steps, cur, out int picked);
+                        Segmented.In(new Rect(rx, Mathf.Round(cy - D.SegH * 0.5f), rw, D.SegH), r.Steps, cur, out int picked);
                         if (picked >= 0) Safe(() => r.SetStep(picked), r.Label);
                         break;
                     }
-                    CSModernUX.Select.In(new Rect(rx, Mathf.Round(cy - 20f), rw, 40f), r.Steps[cur], null, r.Steps, null, cur,
+                    Select.In(new Rect(rx, Mathf.Round(cy - 20f), rw, 40f), r.Steps[cur], null, r.Steps, null, cur,
                         i => Safe(() => r.SetStep(i), r.Label));
                     break;
                 }
                 case Kind.Slider:
                 {
-                    // 시안 'CSModernUX.Slider': 막대 + 오른쪽 값 알약(폭 64 · 높이 28 · Look.Pill · 12.5)
-                    const float valueW = 64f, valueH = 28f, valueFont = 12.5f;
+                    // 막대 + 오른쪽 값
+                    const float valueW = 64f, valueH = 28f;
                     // steps 가 있으면 선택 상자(폭 178)를 오른쪽 끝에, 막대 · 값 알약은 그 왼쪽(사이 12)
                     bool hasSteps = r.Steps != null && r.Steps.Length > 0;
                     const float dropW = 178f, dropGap = 12f;
                     float boxR = hasSteps ? row.xMax - dropW - dropGap : row.xMax;
                     float v = r.GetFloat();
                     var track = new Rect(rx, Mathf.Round(cy - 9f), boxR - rx - valueW - 12f, 18f);
-                    float nv = flat ? Slider35.Paint(track, v, r.Min, r.Max, r.Step, out _) : CSModernUX.Slider.In(track, v, r.Min, r.Max, r.Step, Look.PastelStrong, out _, r.Format(v));
+                    float nv = CSModernUX.Slider.In(track, v, r.Min, r.Max, r.Step, out _);
                     if (!Mathf.Approximately(nv, v)) Safe(() => r.SetFloat(nv), r.Label);
                     if (hasSteps)
                     {
                         int cur = Mathf.Clamp(r.GetStep(), 0, r.Steps.Length - 1);
-                        CSModernUX.Select.In(new Rect(row.xMax - dropW, Mathf.Round(cy - 20f), dropW, 40f), r.Steps[cur], null, r.Steps, null, cur,
+                        Select.In(new Rect(row.xMax - dropW, Mathf.Round(cy - 20f), dropW, 40f), r.Steps[cur], null, r.Steps, null, cur,
                             i => Safe(() => r.SetStep(i), r.Label));
                     }
                     if (CSModernUX.Draw.Repaint)
                     {
                         var vr = new Rect(boxR - valueW, Mathf.Round(cy - valueH * 0.5f), valueW, valueH);
-                        if (!flat) CSModernUX.Draw.Round(vr, Look.Pill, valueH * 0.5f);
-                        if (flat) CSModernUX.Draw.TextFit(vr, r.Format(r.GetFloat()), D35.FontBody, Pal.InkTxt, false, TextAnchor.MiddleRight);
-                        else CSModernUX.Draw.TextFit(vr, r.Format(r.GetFloat()), valueFont, Look.BarInk, true, TextAnchor.MiddleCenter);
+                        CSModernUX.Draw.TextFit(vr, r.Format(r.GetFloat()), D.FontBody, Pal.InkTxt, false, TextAnchor.MiddleRight);
                     }
                     break;
                 }
@@ -561,13 +491,8 @@ namespace CSModernUX
                     float vw = ButtonValueWidth(r);
                     if (vw > 0f && CSModernUX.Draw.Repaint)
                         CSModernUX.Draw.TextFit(new Rect(rx, cy - 12f, vw - ButtonValueGap, 24f), ButtonValue(r), ButtonValueFont, Pal.Sub, false, TextAnchor.MiddleRight);
-                    if (flat)
-                    {
-                        var br = new Rect(rx + vw, Mathf.Round(cy - D35.BtnSmallH * 0.5f), rw - vw, D35.BtnSmallH);
-                        if (Button35.Paint(br, r.Text, tone == Tone.Danger ? Tone35.Danger : tone == Tone.Primary ? Tone35.Primary : Tone35.Secondary, Accent, OnAccent, null, enabled)) Safe(r.Act, r.Text);
-                    }
-                    else CSModernUX.Button.In(new Rect(rx + vw, Mathf.Round(cy - 20f), rw - vw, 40f), null, r.Text, null, tone, null, enabled,
-                        () => Safe(r.Act, r.Text));
+                    var br = new Rect(rx + vw, Mathf.Round(cy - D.BtnSmallH * 0.5f), rw - vw, D.BtnSmallH);
+                    if (CSModernUX.Button.Paint(br, r.Text, tone, Accent, OnAccent, null, enabled)) Safe(r.Act, r.Text);
                     break;
                 }
                 case Kind.Progress:
@@ -575,7 +500,7 @@ namespace CSModernUX
                     bool busy = r.Busy != null && r.Busy();
                     const float textW = 84f, spinW = 28f;
                     float bx = rx + (busy ? spinW : 0f);
-                    if (busy) CSModernUX.Spinner.At(new Vector2(rx + 10f, cy), 20f);
+                    if (busy) CSModernUX.Draw.Spinner(new Vector2(rx + 10f, cy), 9f, 2f, Pal.Sub);
                     CSModernUX.Progress.In(new Rect(bx, cy - 8f, row.xMax - textW - 8f - bx, 16f), r.GetFloat());
                     if (CSModernUX.Draw.Repaint)
                         CSModernUX.Draw.TextFit(new Rect(row.xMax - textW, cy - 12f, textW, 24f), r.GetText(), 13f, Pal.Txt, true, TextAnchor.MiddleRight);
@@ -586,9 +511,9 @@ namespace CSModernUX
                     float right = row.xMax;
                     if (!string.IsNullOrEmpty(r.Badge))
                     {
-                        float bw = CSModernUX.Badge.At(0f, cy, r.Badge, r.BadgeColor, null, false);
+                        float bw = Badge.At(0f, cy, r.Badge, r.BadgeColor, null, false);
                         right -= bw;
-                        CSModernUX.Badge.At(right, cy, r.Badge, r.BadgeColor);
+                        Badge.At(right, cy, r.Badge, r.BadgeColor);
                         right -= 8f;
                     }
                     if (!string.IsNullOrEmpty(r.Text) && CSModernUX.Draw.Repaint)

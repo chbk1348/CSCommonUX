@@ -1,91 +1,75 @@
 using UnityEngine;
-using D35 = CSModernUX.CSModernDesign35;
+using D = CSModernUX.CSModernDesign;
 
 namespace CSModernUX
 {
     /// <summary>
-    /// CSModernUX 3.5 판(FIA 캔버스 R5Surface 6종). 그림자 · 파스텔 제목 칩 · 상태 테두리 · 카드 안 카드 없음(안쪽 칸으로).
-    /// 쓰는 법: var c = Surface.Frame(r, kind) → float y = Surface.Head(c, kind, 제목, meta) → 몸 → Surface.Foot(c, kind) 칸에 버튼.
-    /// 몸: 묶음 사이 16 · 줄 사이 0 · 구분선은 묶음 사이에만 1px Hairline.
+    /// 묶음과 판. 창 몸(Card · Hero · Slot · Inner)은 면 · 테두리 없이 묶음 사이 1px 선만 긋고, 떠 있는 것(Floating · Modal)만 면을 가짐.
+    /// 쓰는 법: var c = Surface.Frame(r, kind) → y = Surface.Head(c, kind, 제목) → 몸 → Surface.Foot(c, kind) 칸에 단추. 몸 왼쪽 위가 (0, 0) 인 좌표여야 함.
     /// </summary>
     public static class Surface
     {
         /// <summary>
-        /// Card 카드(탭 안 묶음) · Hero 히어로(한 화면 하나, 중립 면) · Inner 안쪽 칸(값 · 설정 칸 · 타일) · Slot 빈 자리(투명 + 선) ·
-        /// Modal 확인 상자 · 일정 모달(폭 560 / 720, 덮개 Pal.Scrim35) · Ground 바탕 묶음(면 없음).
+        /// Card 묶음 · Hero 한 화면 첫 묶음 · Inner 안쪽 칸 · Slot 빈 자리 · Ground 여백 없는 묶음 ·
+        /// Floating 게임 화면 위에 뜬 판(방송 카드 등) · Modal 모달 판.
         /// </summary>
-        public enum Kind { Card, Hero, Inner, Slot, Modal, Ground }
+        public enum Kind { Card, Hero, Inner, Slot, Modal, Ground, Floating }
 
-        /// <summary>
-        /// 카드 없는 판(3.8.9, 기본 꺼짐): 켜 둔 동안 카드 · 히어로 · 빈 자리 · 안쪽 칸이 면과 테두리를 그리지 않고, 묶음 사이 가운데에 선(DividerFlat)만 긋고, 제목은 20 굵게.
-        /// 창 몸을 그리는 쪽이 켜고 끝나면 끔. 몸 왼쪽 위가 (0, 0) 인 좌표여야 함 — 맨 윗줄과 맨 왼쪽 묶음에는 선을 긋지 않음. 모달과 그 안쪽 칸은 그대로.
-        /// </summary>
-        public static bool Flat;
-
-        static bool IsFlat(Kind kind, Kind on) => Flat && kind != Kind.Modal && !(kind == Kind.Inner && on == Kind.Modal);
+        static bool HasFace(Kind kind, Kind on) => kind is Kind.Modal or Kind.Floating || (kind == Kind.Inner && (on is Kind.Modal or Kind.Floating));
 
         /// <summary>판 모서리: 카드 · 히어로 · 빈 자리 16, 안쪽 칸 8, 모달 20, 바탕 0.</summary>
         public static float Radius(Kind kind) => kind switch
         {
-            Kind.Inner => D35.RadiusCtrl,
-            Kind.Modal => D35.RadiusWindow,
+            Kind.Inner => D.RadiusCtrl,
+            Kind.Modal => D.RadiusWindow,
             Kind.Ground => 0f,
-            _ => D35.RadiusCard,
+            _ => D.RadiusCard,
         };
 
-        /// <summary>판 안쪽 칸: 카드 · 빈 자리 20, 히어로 24, 안쪽 칸 위아래 12 · 좌우 16, 모달 좌우 24(위아래 0 — 머리 · 바닥이 높이를 가짐), 바탕 0.</summary>
+        /// <summary>판 안쪽 칸.</summary>
         public static Rect Inset(Rect r, Kind kind)
         {
             float px, py;
             switch (kind)
             {
-                case Kind.Hero: px = py = D35.HeroPad; break;
-                case Kind.Inner: px = D35.InnerPadX; py = D35.InnerPadY; break;
-                case Kind.Modal: px = D35.ModalPad; py = 0f; break;
+                case Kind.Hero: px = D.CardPad; py = D.HeroPad; break;
+                case Kind.Inner: px = D.InnerPadX; py = D.InnerPadY; break;
+                case Kind.Modal: px = D.ModalPad; py = 0f; break;
                 case Kind.Ground: px = py = 0f; break;
-                default: px = py = D35.CardPad; break;
+                default: px = py = D.CardPad; break;
             }
-            if (Flat && kind == Kind.Hero) px = D35.CardPad; // 면이 없으니 제목 줄을 카드와 맞춤
             return new Rect(r.x + px, r.y + py, Mathf.Max(0f, r.width - px * 2f), Mathf.Max(0f, r.height - py * 2f));
         }
 
         /// <summary>놓인 면보다 한 단 밝은 면(칩 · 단계 막대 홈 · 안쪽 칸): 카드 · 모달 위 = Raised, 그 밖(히어로 · 안쪽 칸 · 창 몸) 위 = Card.</summary>
-        public static Color Raise(Kind on) => on is Kind.Card or Kind.Modal ? Pal.GroundRaised : Pal.GroundCard;
+        public static Color Raise(Kind on) => on is Kind.Card or Kind.Modal or Kind.Floating ? Pal.GroundRaised : Pal.GroundCard;
 
-        /// <summary>판 면 색(빈 자리 · 바탕 = 투명). 안쪽 칸은 놓인 면(on)보다 한 단.</summary>
-        public static Color Face(Kind kind, Kind on = Kind.Card) => kind switch
-        {
-            Kind.Card or Kind.Modal => Pal.GroundCard,
-            Kind.Hero => Pal.GroundRaised,
-            Kind.Inner => Raise(on),
-            _ => Color.clear,
-        };
+        /// <summary>판 면 색(면이 없으면 투명).</summary>
+        public static Color Face(Kind kind, Kind on = Kind.Card) =>
+            !HasFace(kind, on) ? Color.clear : kind == Kind.Inner ? Raise(on) : Pal.GroundCard;
 
-        /// <summary>판을 그리고 안쪽 칸(Inset)을 돌려줌. 카드 · 빈 자리 · 모달은 Hairline 1px(안쪽), 히어로 · 안쪽 칸은 선 없음. on = 놓인 면(안쪽 칸만 봄).</summary>
+        /// <summary>판을 그리고 안쪽 칸(Inset)을 돌려줌. on = 놓인 면(안쪽 칸만 봄).</summary>
         public static Rect Frame(Rect r, Kind kind, Kind on = Kind.Card)
         {
-            if (Draw.Repaint && kind != Kind.Ground)
+            bool face = HasFace(kind, on);
+            if (Draw.Repaint)
             {
-                if (IsFlat(kind, on))
+                if (face)
                 {
-                    if (kind != Kind.Inner) Dividers(r);
+                    Draw.Round(r, Face(kind, on), Radius(kind));
+                    if (kind != Kind.Inner) Draw.RoundOutline(r, Pal.Hairline, Radius(kind), 1f);
                 }
-                else
-                {
-                    float rad = Radius(kind);
-                    Draw.Round(r, Face(kind, on), rad);
-                    if (kind is Kind.Card or Kind.Slot or Kind.Modal) Draw.RoundOutline(r, Pal.Hairline, rad, 1f);
-                }
+                else if (kind is Kind.Card or Kind.Hero or Kind.Slot) Dividers(r);
             }
             var c = Inset(r, kind);
-            if (kind == Kind.Inner && IsFlat(kind, on)) c.xMin = r.x; // 글을 제목과 같은 세로줄에
+            if (kind == Kind.Inner && !face) c.xMin = r.x; // 글을 제목과 같은 세로줄에
             return c;
         }
 
-        /// <summary>카드 없는 판의 묶음 선: 위(맨 윗줄 빼고) · 왼쪽(맨 왼쪽 빼고), 묶음 사이 16 의 가운데.</summary>
+        /// <summary>묶음 선: 위(맨 윗줄 빼고) · 왼쪽(맨 왼쪽 빼고), 묶음 사이 16 의 가운데.</summary>
         static void Dividers(Rect r)
         {
-            const float half = D35.GroupGap * 0.5f, pad = D35.CardPad;
+            const float half = D.GroupGap * 0.5f, pad = D.CardPad;
             if (r.y > 1f) Draw.Fill(new Rect(r.x + pad, r.y - half, r.width - pad * 2f, 1f), Pal.DividerFlat);
             if (r.x > 1f) Draw.Fill(new Rect(r.x - half, r.y + pad, 1f, r.height - pad * 2f), Pal.DividerFlat);
         }
@@ -93,23 +77,22 @@ namespace CSModernUX
         /// <summary>머리 높이: 카드 · 히어로 · 빈 자리 · 바탕 32, 안쪽 칸 16(라벨), 모달 56.</summary>
         public static float HeadH(Kind kind) => kind switch
         {
-            Kind.Inner => D35.LineCaption,
-            Kind.Modal => D35.ModalHeadH,
-            _ => D35.CardHeadH,
+            Kind.Inner => D.LineCaption,
+            Kind.Modal => D.ModalHeadH,
+            _ => D.CardHeadH,
         };
 
         /// <summary>머리 → 몸 사이: 카드 등 12, 안쪽 칸 4(라벨 → 값), 모달 0(머리 56 안에 여백).</summary>
         public static float HeadGap(Kind kind) => kind switch
         {
-            Kind.Inner => D35.KpiGap,
+            Kind.Inner => D.KpiGap,
             Kind.Modal => 0f,
-            _ => D35.HeadGap,
+            _ => D.HeadGap,
         };
 
         /// <summary>
         /// 머리(제목 줄)를 그리고 몸이 시작하는 y 를 돌려줌. content = Frame 이 돌려준 칸.
-        /// 카드 · 히어로 · 바탕: 제목 16 InkTxt + 오른쪽 meta 12 InkDim(숫자 자리 폭 같음). 빈 자리: 제목 InkSub. 안쪽 칸: 라벨 12 InkDim. 모달: 제목 20 InkTxt.
-        /// titleInk(3.7) = 제목 색을 판 꼴 기본 대신(고를 수 없는 카드 제목 InkSub 등) — 위치 인자 Color 는 점 붙은 Head 로 가니 이름(titleInk:)으로 넘김.
+        /// 제목은 20 굵게(안쪽 칸 라벨 12 · 떠 있는 판 16), 오른쪽 meta 12. titleInk 는 위치 인자 Color 가 점 붙은 Head 로 가니 이름으로 넘김.
         /// </summary>
         public static float Head(Rect content, Kind kind, string title, string meta = null, Color? titleInk = null)
         {
@@ -117,15 +100,15 @@ namespace CSModernUX
             var row = new Rect(content.x, content.y, content.width, h);
             if (Draw.Repaint)
             {
-                float metaW = string.IsNullOrEmpty(meta) || kind == Kind.Inner ? 0f : Draw.NumWidth(meta, D35.FontCaption) + D35.IconTextGap;
+                float metaW = string.IsNullOrEmpty(meta) || kind == Kind.Inner ? 0f : Draw.NumWidth(meta, D.FontCaption) + D.IconTextGap;
                 var titleRow = new Rect(row.x, row.y, row.width - metaW, h);
                 switch (kind)
                 {
-                    case Kind.Inner: Draw.Text(titleRow, title, D35.FontCaption, titleInk ?? Pal.InkDim); break;
-                    case Kind.Modal: Draw.Text(titleRow, title, D35.FontHeading, titleInk ?? Pal.InkTxt); break;
-                    default: Draw.Text(titleRow, title, Flat ? D35.FontHeading : D35.FontTitle, titleInk ?? (kind == Kind.Slot ? Pal.InkSub : Pal.InkTxt), Flat); break;
+                    case Kind.Inner: Draw.Text(titleRow, title, D.FontCaption, titleInk ?? Pal.InkDim); break;
+                    case Kind.Modal: Draw.Text(titleRow, title, D.FontHeading, titleInk ?? Pal.InkTxt); break;
+                    default: Draw.Text(titleRow, title, kind == Kind.Floating ? D.FontTitle : D.FontHeading, titleInk ?? (kind == Kind.Slot ? Pal.InkSub : Pal.InkTxt), kind != Kind.Floating); break;
                 }
-                if (metaW > 0f) Draw.Num(row, meta, D35.FontCaption, Pal.InkDim, TextAnchor.MiddleRight);
+                if (metaW > 0f) Draw.Num(row, meta, D.FontCaption, Pal.InkDim, TextAnchor.MiddleRight);
             }
             return row.y + h + HeadGap(kind);
         }
@@ -139,11 +122,11 @@ namespace CSModernUX
         public static float Head(Rect content, Kind kind, string title, string meta, Color dot, bool live = false, Color? titleInk = null)
         {
             var row = HeadRow(content, kind);
-            if (Draw.Repaint) StatusDot.Paint(new Vector2(row.x + D35.Dot * 0.5f, row.center.y), dot, live);
-            float inset = D35.Dot + D35.IconTextGap;
-            float metaW = string.IsNullOrEmpty(meta) ? 0f : Draw.NumWidth(meta, D35.FontCaption) + D35.IconTextGap;
+            if (Draw.Repaint) StatusDot.Paint(new Vector2(row.x + D.Dot * 0.5f, row.center.y), dot, live);
+            float inset = D.Dot + D.IconTextGap;
+            float metaW = string.IsNullOrEmpty(meta) ? 0f : Draw.NumWidth(meta, D.FontCaption) + D.IconTextGap;
             Head(new Rect(content.x + inset, content.y, Mathf.Max(0f, content.width - inset - metaW), content.height), kind, title, null, titleInk);
-            if (metaW > 0f && Draw.Repaint) Draw.Num(row, meta, D35.FontCaption, Pal.InkDim, TextAnchor.MiddleRight);
+            if (metaW > 0f && Draw.Repaint) Draw.Num(row, meta, D.FontCaption, Pal.InkDim, TextAnchor.MiddleRight);
             return row.y + row.height + HeadGap(kind);
         }
 
@@ -154,7 +137,7 @@ namespace CSModernUX
         {
             var row = HeadRow(content, kind);
             float right = row.xMax;
-            clicked = Button35.AtRight(ref right, row.center.y, action, Tone35.Secondary, default, default, null, true, true, null, kind);
+            clicked = Button.AtRight(ref right, row.center.y, action, Tone.Neutral, default, default, null, true, true, null, kind);
             var left = new Rect(content.x, content.y, Mathf.Max(0f, right - content.x), content.height);
             return dot.HasValue ? Head(left, kind, title, null, dot.Value) : Head(left, kind, title, null);
         }
@@ -165,23 +148,23 @@ namespace CSModernUX
         /// </summary>
         public static float Meta(float right, float cy, string text, Color? dot = null)
         {
-            float w = Mathf.Ceil(Draw.NumWidth(text ?? "", D35.FontCaption));
+            float w = Mathf.Ceil(Draw.NumWidth(text ?? "", D.FontCaption));
             float x = right - w;
-            if (Draw.Repaint) Draw.Num(new Rect(x, Mathf.Round(cy - D35.LineCaption * 0.5f), w, D35.LineCaption), text, D35.FontCaption, Pal.InkDim, TextAnchor.MiddleRight);
+            if (Draw.Repaint) Draw.Num(new Rect(x, Mathf.Round(cy - D.LineCaption * 0.5f), w, D.LineCaption), text, D.FontCaption, Pal.InkDim, TextAnchor.MiddleRight);
             if (dot.HasValue)
             {
-                x -= D35.IconTextGap + D35.Dot;
-                StatusDot.Paint(new Vector2(x + D35.Dot * 0.5f, cy), dot.Value);
+                x -= D.IconTextGap + D.Dot;
+                StatusDot.Paint(new Vector2(x + D.Dot * 0.5f, cy), dot.Value);
             }
-            return x - D35.IconTextGap;
+            return x - D.IconTextGap;
         }
 
         /// <summary>꼬리 높이(위 여백 포함): 카드 · 히어로 16 + 40, 안쪽 칸 12 + 32, 모달 64, 빈 자리 · 바탕 0(꼬리 없음).</summary>
         public static float FootH(Kind kind) => kind switch
         {
-            Kind.Card or Kind.Hero => D35.CardFootGap + D35.BtnH,
-            Kind.Inner => D35.InnerFootGap + D35.BtnSmallH,
-            Kind.Modal => D35.ModalFootH,
+            Kind.Card or Kind.Hero or Kind.Floating => D.CardFootGap + D.BtnH,
+            Kind.Inner => D.InnerFootGap + D.BtnSmallH,
+            Kind.Modal => D.ModalFootH,
             _ => 0f,
         };
 
@@ -190,12 +173,12 @@ namespace CSModernUX
         {
             float btn = kind switch
             {
-                Kind.Card or Kind.Hero or Kind.Modal => D35.BtnH,
-                Kind.Inner => D35.BtnSmallH,
+                Kind.Card or Kind.Hero or Kind.Floating or Kind.Modal => D.BtnH,
+                Kind.Inner => D.BtnSmallH,
                 _ => 0f,
             };
             // 모달 바닥 64 안 가운데, 나머지는 content 바닥
-            float bottom = kind == Kind.Modal ? content.yMax - (D35.ModalFootH - btn) * 0.5f : content.yMax;
+            float bottom = kind == Kind.Modal ? content.yMax - (D.ModalFootH - btn) * 0.5f : content.yMax;
             return new Rect(content.x, bottom - btn, content.width, btn);
         }
 

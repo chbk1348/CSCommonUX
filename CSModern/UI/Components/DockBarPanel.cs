@@ -7,7 +7,7 @@ namespace CSModernUX
     /// <summary>
     /// CSModernUX.DockBar_Panel — 독(Dockbar · SubDockBar · 안내 알약) 아래 12 에 붙는 설정 판(독 버튼으로 열고 닫음 — 열린 동안 그 버튼은 파스텔로 켬).
     /// 판 반지름 28 · 안쪽 16 · 줄 사이 16 · 1px Look.BarLine · 그림자 없음, 면 Look.BarSurface. 열 때 위 가장자리 기준으로 높이 0 → 판 높이 0.44초 cubic-bezier(.2,.8,.2,1)
-    /// (Modal.Expand 재사용 — 투명도 0.28초) · 12 위에서 내려오며 0.98 → 1배, 닫을 때 거꾸로. 부품: 알약 탭 줄(Tabs, 36) · 5열 칸 격자(Cell — 위 이름 12 · 아래 입력 36).
+    /// (투명도 0.28초) · 12 위에서 내려오며 0.98 → 1배, 닫을 때 거꾸로. 부품: 알약 탭 줄(Tabs, 36) · 5열 칸 격자(Cell — 위 이름 12 · 아래 입력 36).
     /// 쓰는 법: if (DockBarPanel.Begin(id, open, width, height, out var body, out var frame)) { … body 안(안쪽 좌표)에 그림 …; DockBarPanel.End(); } — frame = 지도 클릭 막을 화면 칸.
     /// </summary>
     public static class DockBarPanel
@@ -39,7 +39,7 @@ namespace CSModernUX
         /// </summary>
         public static bool Begin(string id, bool open, float width, float height, out Rect body, out Rect frame)
         {
-            float t = Modal.Expand(CSModernAnim.Key("dockbarpanel", id), open, out float fade);
+            float t = Expand(CSModernAnim.Key("dockbarpanel", id), open, out float fade);
             body = frame = default;
             if (t <= 0.001f && !open) return false;
             var r = new Rect(PillBar.Left(Draw.Width * 0.5f, width), Top, width, height);
@@ -67,6 +67,38 @@ namespace CSModernUX
             }
             body = new Rect(plate.x + Pad, plate.y + Pad, width - Pad * 2f, height - Pad * 2f);
             return true;
+        }
+
+        const float ExpandSeconds = 0.44f, FadeSeconds = 0.28f, FadeDelay = 0.14f;
+
+        struct Run
+        {
+            public bool Open;
+            public float From, FadeFrom, At;
+        }
+
+        static readonly Dictionary<int, Run> runs = new();
+
+        /// <summary>펼침 0 ~ 1: 방향이 바뀐 때의 값에서 이어 감. fade = 투명도(열 때만 조금 늦게).</summary>
+        static float Expand(int key, bool open, out float fade)
+        {
+            float now = Time.unscaledTime;
+            if (!runs.TryGetValue(key, out var s)) s = new Run { Open = open, From = open ? 1f : 0f, FadeFrom = open ? 1f : 0f, At = now - ExpandSeconds - FadeDelay - FadeSeconds };
+            if (s.Open != open)
+            {
+                s.From = RunValue(s, now, out s.FadeFrom);
+                s.Open = open;
+                s.At = now;
+            }
+            runs[key] = s;
+            return RunValue(s, now, out fade);
+        }
+
+        static float RunValue(Run s, float now, out float fade)
+        {
+            float el = now - s.At, to = s.Open ? 1f : 0f;
+            fade = Mathf.Lerp(s.FadeFrom, to, Mathf.Clamp01((el - (s.Open ? FadeDelay : 0f)) / FadeSeconds));
+            return Mathf.Lerp(s.From, to, Modal.Ease(el / ExpandSeconds));
         }
 
         public static void End()

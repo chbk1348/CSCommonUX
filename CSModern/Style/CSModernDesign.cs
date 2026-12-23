@@ -5,48 +5,34 @@ namespace CSModernUX
     /// 이름은 디자인 시스템 토큰(space-* · radius-* · bar-* · fab-*)과 같고, 색은 Pal 에 있음.
     /// 규격을 바꾸려면 여기 한 곳만 고침.
     /// </summary>
-    internal static class CSModernDesign
+    internal static partial class CSModernDesign
     {
         // 지도 위 건물 표시 원(행정 지정 도구): 건물 한 칸 크기(m) · 여유 · 높이 범위 · 투명도
         public const float OverlayCell = 8f, OverlayPad = 8f, OverlayHeight = 60f, OverlayAlpha = 0.6f;
-        /// <summary>차트 선 흐림 투명도(강조 밖 계열 — 예: 순위 변화 곡선 3위 이하).</summary>
-        public const float ChartDimAlpha = 0.75f;
         /// <summary>3차 베지어 한 구간을 나누는 선분 수(SVG 경로 C · Draw.Curve 차트 곡선).</summary>
         public const int CurveSteps = 12;
 
         public const float BarTop = 14f;
         public const float BarHeight = 68f;
-        public const float BtnHeight = 32f;
         /// <summary>툴바 도구 버튼(아이콘 위 · 이름 아래) 높이 · 최소 너비 · 이름 양옆 여백 · 이름 글자 크기 · 모서리 · 버튼 사이.</summary>
         // 서킷 디자인 에디터 새 틀: 위 판(묶음 탭 · 아이콘 단추) · 아래 도구 독 · 안내 한 줄
         public const float IconBtnSize = 38f;
-        public const float DockToolsHeight = 56f;
         public const float DockBottomGap = 16f;
-        public const float HintHeight = 34f;
         // 독 옵션 칸(시안 EditorDocks): 왼쪽 이름 줄들 · 오른쪽 세로선 뒤 일괄 열
         public const float DockPad = 16f;
         public const float DockLabelW = 56f;
-        public const float DockRowH = 44f;
-        public const float DockRowGap = 6f;
         public const float DockSideW = 220f;
         public const float DockColGap = 16f;
-        public const float DockSideBtnH = 40f;
         // 공통 단추(CSModernButton · 시안 '단추 새 방향' G): 톤 바탕 · 뜻 색 아이콘 · 테두리 없음
         public const float ActionHeight = 40f;
-        public const float ActionIcon = 18f;
         public const float ActionGap = 8f;
         public const float ActionHeightSmall = 32f;
-        public const float ActionIconSmall = 15f;
         public const float IconBtnRadius = 10f;
-        public const float IconBtnGap = 2f;
         public const float BarPad = 12f;
         public const float Gap = 4f;
         public const float Icon = 14f;
-        public const float IconGap = 5f;
         public const float SepWidth = 11f;
         public const float PillHeight = 22f;
-        /// <summary>CSModernUX.Switch 알약 크기(시안 'CSModernUX.Switch' 48 × 28 — F1 줄 · 설정 패널이 같은 크기).</summary>
-        public const float SwitchW = 48f, SwitchH = 28f, SwitchRing = 1.5f;
         public const float FabSize = 40f;
         /// <summary>모드 메인 창 고정 크기(크기 조절 없음 · 화면보다 크면 줄임).</summary>
         public const float WindowW = 1180f, WindowH = 920f;
@@ -66,7 +52,7 @@ namespace CSModernUX
         /// 열차 표식(CSModernUX.TrainTag · 대중교통 캔버스 TrainOverlay): 카드 높이 · 모서리 · 왼쪽 · 오른쪽 여백 · 색 띠 폭 · 높이 · 띠 → 글 · 두 줄 사이 · 윗줄 · 아랫줄 높이 ·
         /// 이름 · 보조 글 크기 · 칸 사이 · 칩 높이 · 칩 옆 여백 · 칩 글 · 종별 높이 · 종별 옆 여백 · 종별 글 · 기둥 · 발.
         /// </summary>
-        public const float TagH = 56f, TagRadius = 16f, TagPadL = 8f, TagPadR = 14f, TagBarW = 6f, TagBarH = 40f, TagGap = 10f, TagRowGap = 4f, TagLine1H = 20f, TagLine2H = 16f;
+        public const float TrainTagH = 56f, TagRadius = 16f, TagPadL = 8f, TagPadR = 14f, TagBarW = 6f, TagBarH = 40f, TagGap = 10f, TagRowGap = 4f, TagLine1H = 20f, TagLine2H = 16f;
         /// <summary>
         /// 도로 표지판(CSModernUX.RoadSign · 대중교통 캔버스 RoadSigns · 일본 고속도로 안내 표지 기준): 위 작은 판 높이 · 판 높이 · 판 안 여백 · 판 모서리 · 흰 테 안쪽 · 흰 테 굵기 ·
         /// 행선지 한자(로마자는 1/2) · 위 판 이름(로마자 1/2) · 번호 · 노선 상자 높이 · 상자 글 · 노선 이름 · 화살표 칸 폭 · 높이 · 굵기 · 칸 사이 · 판 사이 · 요금소 판 폭 · 높이 · 노선 표식 높이.
@@ -90,7 +76,7 @@ namespace CSModernUX
         public const float FlightH = FlightPadY * 2f + FlightLine1H + FlightRowGap * 2f + FlightTrackH + FlightLabelGap + FlightLabelH + FlightLine3H;
 
         /// <summary>카드(CSModernUX.Card, 시안 A 선 카드): 모서리 · 안쪽 여백 · 제목 줄 높이 · 제목→설명 · 머리→내용 간격.</summary>
-        public const float CardRadius = 12f, CardPad = 16f, CardTitleH = 28f, CardDescGap = 2f, CardHeadGap = 8f;
+        public const float CardRadius = 12f, CardTitleH = 28f, CardDescGap = 2f, CardHeadGap = 8f;
 
         /// <summary>
         /// Flatten 섹션(GLDS 2.1 → CSModern, 카드 대신): 좌우 · 위 · 아래 여백 · 제목 줄 높이 · 제목 글 · 제목 → 내용 · 섹션 사이 띠 두께.
@@ -102,27 +88,17 @@ namespace CSModernUX
         public const float PanelMarkSize = 28f, PanelMarkRadius = 8f, PanelMarkIcon = 18f;
         /// <summary>F1 창 제목줄 시리즈 고르기(로고 칸 4개, 높이는 Segmented.H): 칸 폭 · 칸 안 로고 폭 · 높이 · 안 고른 칸 불투명도 · 이보다 좁은 창은 칸을 숨기고 로고만.</summary>
         public const float SeriesCellW = 84f, SeriesLogoW = 64f, SeriesLogoH = 16f, SeriesDim = 0.75f, SeriesHideW = 900f;
-        /// <summary>떠 있는 판(메뉴 · 점수 판 · 줄 판) 안쪽 여백.</summary>
-        public const float FloatPad = 14f;
         /// <summary>카드 안: 두 칸 사이 · 타일 격자 간격 · 줄 위아래 여백.</summary>
         public const float CardColGap = 16f, InnerGap = 10f, CardRowPad = 12f;
         // GLDS 2.1 에서 옮겨 옴(아티팩트 'CSModern 컴포넌트' 입력 · 표시 보드): 움직임 · 목록 · 토스트 · 글 칸 단위
-        /// <summary>단추를 누르면 이 배로 줄어듦.</summary>
-        /// <summary>펼친 목록(CSModernUX.Select): 줄 높이 · 위아래 여백 · 왼쪽 표시(○ · □) 크기 · 펼치는 초(Modal.Ease) · 나타나는 초(선형).</summary>
-        public const float MenuRowH = 40f, MenuPad = 6f, MenuMark = 18f, MenuOpenSeconds = 0.24f, MenuFadeSeconds = 0.16f;
+        /// <summary>펼친 목록(CSModernUX.Select): 왼쪽 표시(○ · □) 크기 · 펼치는 초(Modal.Ease) · 나타나는 초(선형).</summary>
+        public const float MenuMark = 18f, MenuOpenSeconds = 0.24f, MenuFadeSeconds = 0.16f;
         /// <summary>펼친 목록이 한 번에 보이는 줄 수(묶음 머리 포함 높이 합으로 자름) — 넘치면 휠로 스크롤.</summary>
         public const int MenuMaxRows = 8;
-        /// <summary>
-        /// 토스트: 높이 · 상태 원 · 원 안 그림 · 왼쪽 · 오른쪽(단추 없음 28 · 단추 있음 12) 여백 · 요소 사이 · 글 → 단추 더 띄움 · 단추 높이 · 최대 폭 · 올라오는 거리 · 들어오는 초 · 사라지는 초.
-        /// </summary>
-        public const float ToastHeight = 60f, ToastCircle = 36f, ToastIcon = 18f, ToastPadL = 12f, ToastPadR = 28f, ToastPadRAction = 12f, ToastGap = 12f, ToastActionGap = 6f, ToastActionH = 34f;
-        public const float ToastMaxW = 480f, ToastRise = 8f, ToastInSeconds = 0.26f, ToastOutSeconds = 0.18f;
         /// <summary>토스트 자리: 화면 아래 여백 · 떠 있는 것끼리 간격 · 보일 초(되돌리기 같은 단추가 있으면 더 길게).</summary>
         public const float ToastSafeGap = 16f, FloatingGap = 8f, ToastLife = 2.2f, ToastLifeAction = 5f;
-        /// <summary>칩(CSModernUX.Chip, GLDS 칩 D): 높이 · 좌우 · 글 · ▾ ✕ 크기 · 글 → 아이콘 · 누르면 줄어드는 배.</summary>
-        public const float ChipHeight = 32f, ChipPadX = 14f, ChipFont = 13f, ChipIcon = 14f, ChipIconGap = 4f, ChipPressScale = 0.95f;
-        /// <summary>보기 칩(CSModernUX.Chip.View, 시안 3.0 '.vc' — 흰 면 변형): 높이 · 좌우 · 글.</summary>
-        public const float ViewChipH = 28f, ViewChipPadX = 12f, ViewChipFont = 12.5f;
+        /// <summary>칩: 아이콘 · 글과의 사이.</summary>
+        public const float ChipIcon = 14f, ChipIconGap = 4f;
         /// <summary>비중 줄(CSModernUX.ShareRow): 위아래 여백 · 높이(여백 8 + 글 20 + 6 + 막대 8 + 여백 8).</summary>
         public const float ShareRowPad = 8f, ShareRowH = 50f;
         /// <summary>서브라벨이 있는 고르기 칸 높이 · 펼친 목록 묶음 머리 높이.</summary>
@@ -134,27 +110,21 @@ namespace CSModernUX
 
         // GLDS 2.1 목록 · 지표 · 글(가이드 '가독성 최소 글자' · '지표' · '목록 · 비중 줄')
         /// <summary>글: 본문 · 줄 제목 14 · 값 15 굵게 · 부제 · 안내 13(보조 · 라벨은 FontMin 12). 줄 높이(한 줄 글 칸) 본문 · 값 20 · 보조 16.</summary>
-        public const float FontBody = 14f, FontValue = 15f, FontDesc = 13f, LineBody = 20f, LineSub = 16f;
+        public const float FontValue = 15f, FontDesc = 13f, LineSub = 16f;
         /// <summary>목록 줄: 위아래 12 · 요소 사이 12 · 한 줄 높이(12 + 20 + 12). 섹션 끝 → 띠 보이는 간격 = SectionBottom − 마지막 줄 여백.</summary>
         public const float RowPadY = 12f, RowGap = 12f, RowH = 44f;
         /// <summary>지표 칸(CSModernUX.Metric): 값 15 굵게 줄 20 · 라벨 12 줄 16 · 칸 사이 행 간격 16 · 열 사이 16.</summary>
         public const float MetricValueH = 20f, MetricLabelH = 16f, MetricRowGap = 16f, MetricColGap = 16f;
         /// <summary>게임 정보 창 옆에 붙는 떠 있는 판 폭.</summary>
         public const float SidePanelW = 340f;
-        /// <summary>글 칸 앞뒤 단위와 값 사이 · 지우기 ✕ 크기.</summary>
-        public const float FieldClear = 16f;
         /// <summary>세로 스크롤 막대(CSModernUX.ScrollBar): 막대 폭 · 칸 끝 → 막대 안쪽 · 막대 최소 길이 · 누름 띠 폭(칸 오른쪽 끝에서, 막대보다 넓게 잡기 쉽게).</summary>
         public const float ScrollBarW = 4f, ScrollBarInset = 4f, ScrollBarMinH = 30f, ScrollBarHit = 14f;
-        /// <summary>입력 칸 · 분절 홈 모서리.</summary>
-        public const float RadiusField = 9f;
 
         /// <summary>표 · 설정 줄(옛 프로야구 화면에서 온 값, 거버넌스 · 대중교통이 씀): 표 줄 높이 · 비교 줄 높이 · 막대 차트 칸 높이 · 설정 스위치 줄 높이.</summary>
         public const float TableRowH = 40f, CompareRowH = 36f, CrowdChartH = 220f, SettingRowH = 56f;
 
-        public const float RadiusWindow = 14f;
         public const float RadiusTile = 8f;
         public const float RadiusTool = 7f;
-        public const float RadiusTip = 6f;
         public const float RadiusChip = 5f;
     }
 }

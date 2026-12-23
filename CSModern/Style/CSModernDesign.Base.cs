@@ -3,17 +3,15 @@ using UnityEngine;
 namespace CSModernUX
 {
     /// <summary>
-    /// CSModernUX 3.5 치수 · 글 · 움직임 토큰(FIA 캔버스 '5.0 리뉴얼' R5Tok* 보드). 3.0 값(CSModernDesign)은 그대로 두고 이름을 새로 둠.
-    /// 4px 격자 — 예외는 1px 선 · 2px 맞춤 · 가운데 맞춤 홀수(점수 막대 6 / 3, 범례 막대 3 / 1.5)뿐. 다크 전용.
+    /// 간격 · 글 · 움직임 치수.
+    /// 4px 격자 — 예외는 1px 선 · 2px 맞춤 · 가운데 맞춤 홀수(점수 막대 6 / 3, 범례 막대 3 / 1.5)뿐.
     /// </summary>
-    internal static partial class CSModernDesign35
+    internal static partial class CSModernDesign
     {
         // ---- 간격 단계(이 밖 값은 쓰지 않음)
         public const float Step4 = 4f, Step8 = 8f, Step12 = 12f, Step16 = 16f, Step20 = 20f, Step24 = 24f, Step32 = 32f, Step40 = 40f, Step48 = 48f, Step56 = 56f, Step64 = 64f;
 
         // ---- 간격 역할
-        /// <summary>컨트롤 안쪽 여백 최소 · 최대.</summary>
-        public const float CtrlPadMin = 4f, CtrlPadMax = 12f;
         /// <summary>아이콘과 글 사이 — 칩 · 버튼 8, 목록 행 12(사용자 결정 2026-11-27).</summary>
         public const float IconTextGap = 8f, RowIconGap = 12f;
         /// <summary>라벨 ↔ 컨트롤 8 · 제목 ↔ 본문 12 · 묶음 · 카드 사이 16.</summary>
@@ -38,7 +36,7 @@ namespace CSModernUX
         public const float CloseBtn = 40f;
         /// <summary>창 머리 시리즈 전환 칸: 판 40 · 안쪽 4(r8) · 칸 32 · 좌우 12(r4) · 칸 사이 4.</summary>
         public const float SeriesSegH = 40f, SeriesSegPad = 4f, SeriesCellH = 32f, SeriesCellPadX = 12f, SeriesCellGap = 4f;
-        /// <summary>칩 · 상태 칩(Chip35): 높이 32 · 좌우 12 · r8 · 점 8 → 글 IconTextGap 8.</summary>
+        /// <summary>칩 · 상태 칩(Chip): 높이 32 · 좌우 12 · r8 · 점 8 → 글 IconTextGap 8.</summary>
         public const float ChipH = 32f, ChipPadX = 12f;
 
         // ---- 점 · 막대 · 알약

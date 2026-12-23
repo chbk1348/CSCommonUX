@@ -1,10 +1,10 @@
 namespace CSModernUX
 {
     /// <summary>
-    /// CSModernUX 3.6 탭 배치 토큰: 창 몸 내용 폭 1140(= 창 1180 − 몸 안쪽 20 × 2) 안 열 폭 · 칸 폭 · 그림 크기 · 줄 높이.
+    /// 화면 배치 치수: 창 몸 내용 폭 1140(= 창 1180 − 몸 안쪽 20 × 2) 안 열 폭 · 칸 폭 · 그림 크기 · 줄 높이.
     /// 열 사이는 GroupGap 16. 이름은 쓰는 보드 · 자리(FIA 캔버스 R5*) — 같은 값이라도 자리가 다르면 이름을 따로 둠.
     /// </summary>
-    internal static partial class CSModernDesign35
+    internal static partial class CSModernDesign
     {
         /// <summary>창 몸 내용 폭 1140.</summary>
         public const float ContentW = 1140f;

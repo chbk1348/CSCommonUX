@@ -1,5 +1,5 @@
 using UnityEngine;
-using D35 = CSModernUX.CSModernDesign35;
+using D = CSModernUX.CSModernDesign;
 
 namespace CSModernUX
 {
@@ -8,7 +8,7 @@ namespace CSModernUX
     /// 오름 Up SemGood · 내림 Chevron SemBad · 그대로 Minus InkDim(수 없음). 수 글은 부르는 쪽이 값이 바뀔 때만 지어 넘김(할당 0).
     /// 방송 판(다른 글꼴 · 크기)은 Icon · Ink 만 골라 씀.
     /// </summary>
-    public static class Move35
+    public static class Move
     {
         /// <summary>변화 방향(양수 = 오름)의 아이콘.</summary>
         public static string Icon(int change) => change > 0 ? Icons.Up : change < 0 ? Icons.Chevron : Icons.Minus;
@@ -22,10 +22,10 @@ namespace CSModernUX
             if (!Draw.Repaint) return;
             Color ink = Ink(change);
             float cy = r.center.y;
-            Draw.Icon(Icon(change), new Rect(r.x, Mathf.Round(cy - D35.IconXs * 0.5f), D35.IconXs, D35.IconXs), ink, D35.IconBox, D35.IconLine);
+            Draw.Icon(Icon(change), new Rect(r.x, Mathf.Round(cy - D.IconXs * 0.5f), D.IconXs, D.IconXs), ink, D.IconBox, D.IconLine);
             if (change == 0 || string.IsNullOrEmpty(count)) return;
-            float x = r.x + D35.IconXs + D35.MoveGap;
-            Draw.Text(new Rect(x, r.y, Mathf.Max(0f, r.xMax - x), r.height), count, D35.FontCaption, ink);
+            float x = r.x + D.IconXs + D.MoveGap;
+            Draw.Text(new Rect(x, r.y, Mathf.Max(0f, r.xMax - x), r.height), count, D.FontCaption, ink);
         }
     }
 
@@ -33,7 +33,7 @@ namespace CSModernUX
     /// 3.8 포디움 칸 자리(R5Main 지난 레이스 · R5BcPostPodium): 칸 셋을 2 · 1 · 3위 차례로 왼쪽부터 · 폭 같음 · 사이 gap · 바닥 맞춤.
     /// 자리만 셈 — 판 · 글은 부르는 쪽 룩(3.5 안쪽 칸 · 방송 판)으로 그림.
     /// </summary>
-    public static class Podium35
+    public static class Podium
     {
         /// <summary>place(0 = 1위 · 1 = 2위 · 2 = 3위)가 놓이는 열(0 왼쪽 ~ 2 오른쪽).</summary>
         public static int Column(int place) => place == 0 ? 1 : place == 1 ? 0 : 2;

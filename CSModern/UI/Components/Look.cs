@@ -92,8 +92,8 @@ namespace CSModernUX
             // 그림자 없음: 알약 · 둥근 칸은 1px 만 내려도 아래가 어두운 초승달로 보였음 — 밝은 면 + 위 1px 밝은 선으로만 떠오름
             Draw.Round(r, Draw.Alpha(Pal.Selected, t), radius);
             // 다크: 위 1px 밝은 선 / 라이트: 흰 면이 바탕과 구분되게 1px 테두리
-            if (CSModernTheme.Light) Draw.RoundOutline(r, Draw.Alpha(Look.PanelLine, t), radius);
-            else Draw.Fill(new Rect(r.x + radius, r.y, r.width - radius * 2f, 1f), Draw.Alpha(Color.white, 0.08f * t));
+            if (RaisedLine.a > 0f) Draw.RoundOutline(r, Draw.Alpha(RaisedLine, t), radius);
+            if (RaisedTop.a > 0f) Draw.Fill(new Rect(r.x + radius, r.y, r.width - radius * 2f, 1f), Draw.Alpha(RaisedTop, t));
         }
     }
 }

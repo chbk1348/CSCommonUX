@@ -1,28 +1,29 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using D = CSModernUX.CSModernDesign;
 
 namespace CSModernUX
 {
-    /// <summary>토스트 상태: 완료(청록 ✓) · 안내(회색 i) · 오류(빨강 !).</summary>
-    public enum ToastKind
-    {
-        Success,
-        Info,
-        Error,
-    }
+    public enum ToastKind { Success, Info, Error, Warn }
 
     /// <summary>
-    /// CSModernUX.Toast — 작업 알림(시안 'CSModernUX.Toast'): 알약 60(반지름 30 · Section.Plate 면 + 1px Look.PillLine, 그림자 없음) · 왼쪽 12 ·
-    /// 상태 원 36(완료 = 모드 파스텔 · 안내 = Look.PillNeutral · 오류 = Look.FabCancel*) · 12 · 제목 14 굵게 Look.BarInk + 3 + 설명 12 Section.SubInk(문구의 첫 ' — ' 뒤) ·
-    /// 오른쪽 작은 주 단추 34(되돌리기 등, 앞 18) · 오른쪽 안쪽 단추 있으면 12 · 없으면 28.
-    /// 8 아래에서 올라오며 0.26초(Modal.Ease) 나타남 · 끝나기 0.18초 전부터 사라짐(age · life 를 넘기면).
+    /// 작업 알림: 높이 52 · 모서리 16, 화면 아래 가운데. 한 번에 하나 — Show 가 바꿔 끼우고 Flush 를 OnGUI 끝에서 부름.
+    /// 글 하나로 부르면 첫 ' — ' 앞이 제목, 뒤가 설명.
     /// </summary>
     public static class Toast
     {
-        const string SuccessPath = "M5 12.5L9.5 17L19 7.5", InfoPath = "M12 11V18M12 6.5h.01", ErrorPath = "M12 5.5V13.5M12 18h.01";
+        const float MaxW = 560f;
+        static string sTitle, sDesc, sAction, sIcon;
+        static ToastKind sKind;
+        static Action sClick;
+        static Color sAccent, sOnAccent;
+        static float sAt = -100f, sLife;
+        static readonly List<Rect> avoid = new();
 
-        /// <summary>문구의 첫 ' — ' 앞 = 제목, 뒤 = 설명(없으면 null).</summary>
+        /// <summary>지금 그린 자리(그 위 클릭은 지도로 보내지 않음). 없으면 빈 칸.</summary>
+        public static Rect Bounds { get; private set; }
+
         static void Split(string text, out string title, out string desc)
         {
             text ??= "";
@@ -31,122 +32,130 @@ namespace CSModernUX
             desc = cut > 0 ? text.Substring(cut + 3) : null;
         }
 
-        public static float Width(string text, string action = null, string actionIcon = null)
-        {
-            Split(text, out string title, out string desc);
-            float tw = Mathf.Max(Mathf.Ceil(Draw.TextWidth(title, 14f, true)), desc != null ? Mathf.Ceil(Draw.TextWidth(desc, 12f)) : 0f);
-            float w = CSModernDesign.ToastPadL + CSModernDesign.ToastCircle + CSModernDesign.ToastGap + tw + PadR(action);
-            if (!string.IsNullOrEmpty(action)) w += CSModernDesign.ToastGap + CSModernDesign.ToastActionGap + Button.Width(actionIcon, action, true);
-            return Mathf.Min(w, CSModernDesign.ToastMaxW);
-        }
-
-        /// <summary>오른쪽 안쪽 여백: 단추가 있으면 12 · 없으면 28(시안 — 글만 있는 토스트가 오른쪽에 붙어 보이지 않게).</summary>
-        static float PadR(string action) => string.IsNullOrEmpty(action) ? CSModernDesign.ToastPadR : CSModernDesign.ToastPadRAction;
-
-        // ---- 한 번에 하나(GLDS 토스트 자리): Show 로 띄우면 바꿔 끼우고 시간을 다시 잼, Flush 가 화면 아래 16 · 겹치는 떠 있는 것(Avoid) 위 8 에 그림
-        static string showText;
-        static ToastKind showKind;
-        static string showAction, showIcon;
-        static Action showClick;
-        static float showAt = -100f, showLife;
-        static readonly List<Rect> avoid = new();
-
-        /// <summary>지금 그린 토스트 자리(그 위 클릭은 지도로 보내지 않음). 없으면 빈 칸.</summary>
-        public static Rect Bounds { get; private set; }
-
-        /// <summary>토스트를 띄움(앞의 것은 바꿔 끼움). life 0 = 기본(단추가 있으면 ToastLifeAction · 없으면 ToastLife).</summary>
+        /// <summary>life 0 = 기본(단추가 있으면 더 길게).</summary>
         public static void Show(string text, ToastKind kind = ToastKind.Info, string action = null, string actionIcon = null, Action click = null, float life = 0f)
         {
-            showText = text ?? "";
-            showKind = kind;
-            showAction = action;
-            showIcon = actionIcon;
-            showClick = click;
-            showAt = Time.realtimeSinceStartup;
-            showLife = life > 0f ? life : !string.IsNullOrEmpty(action) ? CSModernDesign.ToastLifeAction : CSModernDesign.ToastLife;
+            Split(text, out string title, out string desc);
+            Show(title, desc, kind, action, click, default, default, life);
+            sIcon = actionIcon;
         }
 
-        public static void Hide() => showAt = -100f;
+        /// <summary>accent · onAccent = 단추 색(안 넘기면 모드 팔레트 색).</summary>
+        public static void Show(string title, string desc, ToastKind kind, string action = null, Action click = null, Color accent = default, Color onAccent = default, float life = 0f)
+        {
+            sTitle = title ?? "";
+            sDesc = desc;
+            sKind = kind;
+            sAction = action;
+            sIcon = null;
+            sClick = click;
+            sAccent = accent;
+            sOnAccent = onAccent;
+            sAt = Time.realtimeSinceStartup;
+            sLife = life > 0f ? life : !string.IsNullOrEmpty(action) ? D.ToastLifeAction : D.ToastLife;
+        }
 
-        /// <summary>이번 프레임 토스트가 비켜 갈 떠 있는 것(독 · 안내 한 줄 · 판). Flush 전에 부름.</summary>
+        public static void Hide() => sAt = -100f;
+
+        /// <summary>이번 프레임에 비켜 갈 칸(독 · 안내 줄). Flush 전에 부름.</summary>
         public static void Avoid(Rect r)
         {
             if (r.width > 0f && r.height > 0f) avoid.Add(r);
         }
 
-        /// <summary>지금 토스트를 그림(OnGUI 끝 · 다른 판보다 뒤에서 부름).</summary>
+        public static float Width(string text, string action = null, string actionIcon = null)
+        {
+            Split(text, out string title, out string desc);
+            return Width(title, desc, action, actionIcon);
+        }
+
+        static float Width(string title, string desc, string action, string icon)
+        {
+            float tw = Mathf.Max(Mathf.Ceil(Draw.TextWidth(title ?? "", D.FontBody)), string.IsNullOrEmpty(desc) ? 0f : Mathf.Ceil(Draw.NumWidth(desc, D.FontCaption)));
+            float w = D.ToastPadL + D.ToastIconBox + D.ToastGap + tw;
+            return Mathf.Min(MaxW, string.IsNullOrEmpty(action) ? w + D.ToastPadR : w + D.ToastGap + Button.Width(icon, action, true) + D.ToastPadRAction);
+        }
+
+        public static void Flush(Rect avoidA, Rect avoidB)
+        {
+            Avoid(avoidA);
+            Avoid(avoidB);
+            Flush();
+        }
+
+        /// <summary>겹치는 칸(Avoid)이 있으면 그 위 8 로 올려 그림.</summary>
         public static void Flush()
         {
             Bounds = default;
-            float age = Time.realtimeSinceStartup - showAt;
-            if (string.IsNullOrEmpty(showText) || age >= showLife)
-            {
-                avoid.Clear();
-                return;
-            }
-            float w = Width(showText, showAction, showIcon), h = CSModernDesign.ToastHeight;
-            float x = Mathf.Round((Draw.Width - w) * 0.5f), y = Draw.Height - CSModernDesign.ToastSafeGap - h;
-            // 겹치면 그 위로 — 올린 자리에서 다시 봐서 쌓인 것들 중 가장 높은 것 위
-            for (int pass = 0; pass < 8; pass++)
-            {
-                bool moved = false;
-                foreach (var a in avoid)
-                    if (a.xMax > x && a.x < x + w && a.yMax > y && a.y < y + h)
-                    {
-                        y = a.y - CSModernDesign.FloatingGap - h;
-                        moved = true;
-                    }
-                if (!moved) break;
-            }
+            float age = Time.realtimeSinceStartup - sAt;
+            if (string.IsNullOrEmpty(sTitle) || age >= sLife) { avoid.Clear(); return; }
+            float w = Width(sTitle, sDesc, sAction, sIcon), x = Mathf.Round((Draw.Width - w) * 0.5f);
+            var r = new Rect(x, AvoidY(x, Mathf.Round(Draw.Height - D.ToastSafeGap - D.ToastH), w, D.ToastH, avoid), w, D.ToastH);
             avoid.Clear();
-            var r = new Rect(x, Mathf.Round(y), w, h);
             Bounds = r;
-            var click = showClick;
-            In(r, showText, showKind, showAction, showIcon, () =>
-            {
-                showAt = -100f;
-                click?.Invoke();
-            }, age, showLife);
+            // 앞 판으로 막음 — 먼저 그린 창 단추가 알림 밑 클릭을 받지 않게
+            Draw.Block(r);
+            Draw.BeginOverlay();
+            bool hit = Paint(r, sTitle, sDesc, sKind, sAction, sIcon, sAccent, sOnAccent, age, sLife);
+            Draw.EndOverlay();
+            if (!hit) return;
+            Hide();
+            sClick?.Invoke();
         }
 
-        /// <summary>r 높이 = ToastHeight. age = 뜬 뒤 초 · life = 보일 초(넘기지 않으면 움직임 없이 그대로).</summary>
+        /// <summary>(x, y, w, h) 가 칸들과 겹치지 않는 가장 가까운 위 자리.</summary>
+        public static float AvoidY(float x, float y, float w, float h, List<Rect> blocks)
+        {
+            for (int pass = 0; pass <= blocks.Count; pass++)
+            {
+                bool moved = false;
+                foreach (var a in blocks)
+                    if (a.xMax > x && a.x < x + w && a.yMax > y && a.y < y + h) { y = a.y - D.ToastAvoidGap - h; moved = true; }
+                if (!moved) break;
+            }
+            return Mathf.Round(y);
+        }
+
+        /// <summary>주어진 칸에 바로 그림. age = 뜬 뒤 초 · life = 보일 초(안 넘기면 움직임 없음).</summary>
         public static void In(Rect r, string text, ToastKind kind, string action = null, string actionIcon = null, Action click = null, float age = float.MaxValue, float life = float.MaxValue)
         {
-            float show = Modal.Ease(age / CSModernDesign.ToastInSeconds);
-            float fade = life < float.MaxValue ? Mathf.Min(show, Mathf.Clamp01((life - age) / CSModernDesign.ToastOutSeconds)) : show;
-            if (fade <= 0f) return;
-            float opacity = Draw.Opacity;
-            var shift = new Vector2(0f, Mathf.Round((1f - show) * CSModernDesign.ToastRise));
-            Draw.Opacity *= fade;
-            Draw.Shift(shift);
             Split(text, out string title, out string desc);
-            float bw = string.IsNullOrEmpty(action) ? 0f : Button.Width(actionIcon, action, true), padR = PadR(action);
+            if (Paint(r, title, desc, kind, action, actionIcon, default, default, age, life)) click?.Invoke();
+        }
+
+        static bool Paint(Rect r, string title, string desc, ToastKind kind, string action, string actionIcon, Color accent, Color onAccent, float age, float life)
+        {
+            float show = D.Ease(age / D.DurEnter);
+            float fade = life < float.MaxValue ? Mathf.Min(show, Mathf.Clamp01((life - age) / D.DurFeedback)) : show;
+            if (fade <= 0f) return false;
+            float op = Draw.Opacity;
+            var sh = new Vector2(0f, Mathf.Round((1f - show) * D.EnterRise));
+            Draw.Opacity *= fade;
+            Draw.Shift(sh);
+            bool hasBtn = !string.IsNullOrEmpty(action);
+            float bw = hasBtn ? Button.Width(actionIcon, action, true) : 0f;
             if (Draw.Repaint)
             {
-                float rad = r.height * 0.5f;
-                Draw.Round(r, Section.Plate, rad);
-                Draw.RoundOutline(r, Look.PillLine, rad);
-                float d = CSModernDesign.ToastCircle, isz = CSModernDesign.ToastIcon;
-                var c = new Vector2(r.x + CSModernDesign.ToastPadL + d * 0.5f, r.center.y);
-                Color fill = kind == ToastKind.Success ? Look.PastelFill : kind == ToastKind.Error ? Look.FabCancelFill : Look.PillNeutral;
-                Color ink = kind == ToastKind.Success ? Look.PastelInk : kind == ToastKind.Error ? Look.FabCancelInk : Look.PillNeutralInk;
-                Draw.Dot(c, d * 0.5f, fill);
-                Draw.Icon(kind == ToastKind.Success ? SuccessPath : kind == ToastKind.Error ? ErrorPath : InfoPath, new Rect(c.x - isz * 0.5f, c.y - isz * 0.5f, isz, isz), ink, 24f, 2.4f);
-                float tx = r.x + CSModernDesign.ToastPadL + d + CSModernDesign.ToastGap;
-                float tw = r.xMax - tx - padR - (bw > 0f ? bw + CSModernDesign.ToastGap + CSModernDesign.ToastActionGap : 0f);
-                if (desc == null) Draw.TextFit(new Rect(tx, r.y, tw, r.height), title, 14f, Look.BarInk, true);
+                Draw.Box(r, Pal.GroundCard, Pal.Hairline, D.RadiusCard);
+                var box = new Rect(r.x + D.ToastPadL, Mathf.Round(r.center.y - D.ToastIconBox * 0.5f), D.ToastIconBox, D.ToastIconBox);
+                Draw.Round(box, Pal.GroundRaised, D.RadiusCtrl);
+                Color ink = kind switch { ToastKind.Success => Pal.SemGood, ToastKind.Warn => Pal.SemWarn, ToastKind.Error => Pal.SemBad, _ => Pal.InkSub };
+                string icon = kind switch { ToastKind.Success => Icons.Done, ToastKind.Warn => Icons.Warn, ToastKind.Error => Icons.Alert, _ => Icons.Info };
+                Draw.Icon(icon, new Rect(box.center.x - D.IconM * 0.5f, box.center.y - D.IconM * 0.5f, D.IconM, D.IconM), ink, D.IconBox, D.IconLine);
+                float tx = box.xMax + D.ToastGap, tw = r.xMax - (hasBtn ? D.ToastPadRAction + bw + D.ToastGap : D.ToastPadR) - tx;
+                if (string.IsNullOrEmpty(desc)) Draw.TextFit(new Rect(tx, r.y, tw, r.height), title, D.FontBody, Pal.InkTxt);
                 else
                 {
-                    // 제목 18 + 사이 3 + 설명 16 을 가운데로
-                    float top = Mathf.Round(r.center.y - 18.5f);
-                    Draw.TextFit(new Rect(tx, top, tw, 18f), title, 14f, Look.BarInk, true);
-                    Draw.TextFit(new Rect(tx, top + 21f, tw, 16f), desc, 12f, Section.SubInk);
+                    float top = Mathf.Round(r.center.y - (D.LineBody + D.LineCaption) * 0.5f);
+                    Draw.TextFit(new Rect(tx, top, tw, D.LineBody), title, D.FontBody, Pal.InkTxt);
+                    Draw.TextFit(new Rect(tx, top + D.LineBody, tw, D.LineCaption), desc, D.FontCaption, Pal.InkSub);
                 }
             }
-            if (bw > 0f)
-                Button.In(new Rect(r.xMax - padR - bw, Mathf.Round(r.center.y - CSModernDesign.ToastActionH * 0.5f), bw, CSModernDesign.ToastActionH), actionIcon, action, null, Tone.Primary, null, true, click);
-            Draw.Shift(-shift);
-            Draw.Opacity = opacity;
+            bool hit = hasBtn && Button.Paint(new Rect(r.xMax - D.ToastPadRAction - bw, Mathf.Round(r.center.y - D.BtnSmallH * 0.5f), bw, D.BtnSmallH),
+                action, Tone.Primary, accent, onAccent, actionIcon);
+            Draw.Shift(-sh);
+            Draw.Opacity = op;
+            return hit;
         }
     }
 }

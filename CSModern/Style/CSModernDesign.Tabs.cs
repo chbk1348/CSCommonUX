@@ -1,22 +1,22 @@
 namespace CSModernUX
 {
     /// <summary>
-    /// CSModernUX 3.6 탭 부품 치수 · 배치 토큰(FIA 캔버스 대시보드 · 서킷 · 레이스 · 팬 · 팀 · 설정 보드, Docs 8b 탭 규격 문서).
+    /// 부품 치수(FIA 캔버스 대시보드 · 서킷 · 레이스 · 팬 · 팀 · 설정 보드, Docs 8b 탭 규격 문서).
     /// 4px 격자 — 예외는 캔버스 값 그대로 둔 것만(쌓인 막대 조각 사이 2 · 타이어 테 1.5 · 랩 띠 2 · 팀 범례 3 / 1.5).
     /// 배치(열 폭 · 그림 크기)도 여기 둠 — 모드 코드에는 치수 숫자를 쓰지 않음(AGENTS 5절).
     /// </summary>
-    internal static partial class CSModernDesign35
+    internal static partial class CSModernDesign
     {
-        // ---- 버튼 3.5(Button35 · IconButton35): 보통 40 · 좌우 16, 작은 32 · 좌우 12, 아이콘만 = 높이 정사각
+        // ---- 버튼(Button · IconButton): 보통 40 · 좌우 16, 작은 32 · 좌우 12, 아이콘만 = 높이 정사각
         public const float BtnPadX = 16f, BtnSmallPadX = 12f;
         /// <summary>초점 링: 굵기 2 · 버튼 바깥 2(강조색).</summary>
         public const float FocusRingW = 2f, FocusRingGap = 2f;
         /// <summary>글 링크: 글 14 → 4 → 꺾쇠 Right 16.</summary>
         public const float LinkGap = 4f;
 
-        // ---- 고르기(Segmented35): 판 40 · 안쪽 4 · 칸 32 · 좌우 12 · 최소 48 / 작은 판 32 · 칸 24 · 좌우 8 · 글 12. 칸 사이 4
+        // ---- 고르기(Segmented): 판 40 · 안쪽 4 · 칸 32 · 좌우 12 · 최소 48 / 작은 판 32 · 칸 24 · 좌우 8 · 글 12. 칸 사이 4
         public const float SegH = 40f, SegSmallH = 32f, SegPad = 4f, SegCellGap = 4f, SegCellMinW = 48f, SegCellPadX = 12f, SegSmallCellPadX = 8f;
-        /// <summary>등급 칸(Segmented35.Tiles): 높이 32 · r8 · 칸 사이 4.</summary>
+        /// <summary>등급 칸(Segmented.Tiles): 높이 32 · r8 · 칸 사이 4.</summary>
         public const float TileH = 32f, TileGap = 4f;
 
         // ---- 스위치 · 체크 상자
@@ -25,7 +25,7 @@ namespace CSModernUX
         /// <summary>체크 상자 18 · r4 · Done 16.</summary>
         public const float CheckBox = 18f;
 
-        // ---- 폼 · 입력(Field35 · Select35 · Slider35 · Stepper35)
+        // ---- 폼 · 입력(Field · Select · Slider · Stepper)
         /// <summary>폼 줄 56 · 라벨 96 → 12 → 칸. 값 칸 40 · 작은 입력 칸 32 · 좌우 12 · 끝 아이콘 16.</summary>
         public const float FormRowH = 56f, FormLabelW = 96f, FormLabelGap = 12f, FieldH = 40f, FieldSmallH = 32f, FieldPadX = 12f;
         /// <summary>고르기 칸 264 × 56 · 왼쪽 16 · 오른쪽 12 · 사이 12.</summary>
@@ -62,7 +62,7 @@ namespace CSModernUX
         public const float HBarH = 20f, HBarDash = 4f, HBarDashGap = 4f, HBarValueGap = 8f, HaloPad = 4f;
         /// <summary>가로 막대 차트 축: 이름 오른쪽 끝 = 영역 왼쪽 − 12 · x 축 글 가운데 = 영역 바닥 + 16 · 기준선 이름 가운데 = 영역 위 − 12.</summary>
         public const float HBarNameGap = 12f, HBarAxisY = 16f, HBarRefLabelY = 12f;
-        /// <summary>단계 끝 세로 점선(Chart35.StageLine): 대시 4 · 틈 4 · 이름은 영역 위 − 8.</summary>
+        /// <summary>단계 끝 세로 점선(Chart.StageLine): 대시 4 · 틈 4 · 이름은 영역 위 − 8.</summary>
         public const float StageDash = 4f, StageDashGap = 4f;
         /// <summary>세로 막대 묶음(관중 차트): 축 글 칸 48 · 축 글 ↔ 영역 8 · 막대 사이 12 · 막대 위 값 4 · 범례 표 8 r2 · 남은 라운드 높이 8.</summary>
         public const float BarAxisW = 48f, BarGap = 12f, BarValueGap = 4f, BarLegend = 8f, BarFutureH = 8f;
@@ -78,40 +78,30 @@ namespace CSModernUX
         public const float TableColGap = 12f, RowBleed = 8f;
         /// <summary>섹터 칸(이번 랩) 폭 72 · 칸 3.</summary>
         public const float SectorCellsW = 72f;
-        /// <summary>화면 머리 줄(PageHead35) 56 · 제목 ↔ 칩 12 · 제목 → 캡션 4 · 오른쪽 항목 사이 16.</summary>
+        /// <summary>화면 머리 줄(PageHead) 56 · 제목 ↔ 칩 12 · 제목 → 캡션 4 · 오른쪽 항목 사이 16.</summary>
         public const float PageHeadH = 56f, PageHeadGap = 12f, PageHeadItemGap = 16f;
         /// <summary>목록 탐색 줄: 설정 분류 44(아이콘 18) · 채널 36(아이콘 16) · 좌우 12 · 사이 8.</summary>
         public const float NavRowH = 44f, NavRowSmallH = 36f, NavPadX = 12f;
-        /// <summary>목록 묶음 이름: 높이 16 · 위 16 · 아래 8.</summary>
-        public const float GroupLabelTop = 16f, GroupLabelBottom = 8f;
 
-        // ---- 모달 3.5(Modal35): 머리 56 안 왼쪽 24 · 오른쪽 12(닫기 40) · 사이 12, 판 높이 400(일정 모달)
+        // ---- 모달 3.5(Modal): 머리 56 안 왼쪽 24 · 오른쪽 12(닫기 40) · 사이 12, 판 높이 400(일정 모달)
         public const float ModalCloseRight = 12f, ModalFixedH = 400f;
         /// <summary>모달 폭 560 · 넓게 720(3.0 Modal.Width · WideWidth 와 같은 값).</summary>
         public const float ModalW = 560f, ModalWideW = 720f;
-        /// <summary>확인 줄(Notice35) 44 · 좌우 16.</summary>
+        /// <summary>확인 줄(Notice) 44 · 좌우 16.</summary>
         public const float NoticeH = 44f, NoticePadX = 16f;
 
-        // ---- 토스트 3.5(Toast35): 52 · r16 · 왼쪽 8 · 오른쪽 16(버튼 10) · 사이 12 · 상태 칸 36 r8
+        // ---- 토스트 3.5(Toast): 52 · r16 · 왼쪽 8 · 오른쪽 16(버튼 10) · 사이 12 · 상태 칸 36 r8
         public const float ToastH = 52f, ToastPadL = 8f, ToastPadR = 16f, ToastPadRAction = 10f, ToastGap = 12f, ToastIconBox = 36f;
         /// <summary>툴팁 3.5: 높이 32 · 좌우 12 · 앵커 아래 8 · 0.4초 머물면.</summary>
         public const float TipH = 32f, TipPadX = 12f, TipGap = 8f, TipDelay = 0.4f;
         /// <summary>런처 원 40 · 진행 중 점 8(위 0 · 오른쪽 0) · 툴킷 켜짐 점 6(위 1 · 오른쪽 1).</summary>
         public const float LauncherD = 40f, LauncherDotOn = 6f, LauncherDotInset = 1f;
 
-        // ---- 달력(Calendar35)
+        // ---- 달력(Calendar)
         /// <summary>작은 달력: 요일 줄 28 · 날 줄 32 · 숫자 상자 24 × 20 · 상자 → 점 2 · 점 4.</summary>
         public const float CalHeadH = 28f, CalMiniRowH = 32f, CalMiniBoxW = 24f, CalMiniBoxH = 20f, CalDotGap = 2f, CalDot = 4f;
         /// <summary>큰 달력: 주 줄 120 · 날 상자 24 · 안쪽 4 · 일정 칩 24 · 칩 사이 4 · 칩 좌우 띄움 2 · 칩 안 좌우 8.</summary>
         public const float CalWeekH = 120f, CalDayBox = 24f, CalPad = 4f, CalChipH = 24f, CalChipGap = 4f, CalChipInset = 2f, CalChipPadX = 8f;
-
-        // ---- 채팅(Chat35)
-        /// <summary>채팅 띠 688(창 몸 856 − 위 20 − 서브 안전 148) · 서버 칸 240 · 스레드 칸 260 · 칸 사이 선 양옆 16.</summary>
-        public const float ChatBandH = 688f, ChatServerW = 240f, ChatSideW = 260f;
-        /// <summary>날짜 줄 28 · 스레드 줄 36 · 지운 글 28 · 입력 중 20 · 메시지 들여쓰기 44 · 입력 줄 48 · 반응 태그 24 · 좌우 8.</summary>
-        public const float ChatDateH = 28f, ChatThreadH = 36f, ChatDeletedH = 28f, ChatTypingH = 20f, ChatIndent = 44f, ChatInputH = 48f, ReactionH = 24f, ReactionPadX = 8f;
-        /// <summary>서버 머리 56 · 서버 칸 40 · 채널 줄 들여쓰기(곁가지 · 참가자) 36.</summary>
-        public const float ChatServerHeadH = 56f, ChatServerBox = 40f, ChatSubIndent = 36f;
 
         // ---- 레이더(F1 전용 그림은 모드 — 치수만 이름)
         /// <summary>재생 장 칸 높이 28 · 랩 띠 16(사이 2 · r2) · 구간 막대 16 · 지금 표시 2 · 강수 막대 축 칸 52 · 막대 폭 32 · 값 글 막대 위 6 · 예보 투명도 .5.</summary>
@@ -142,7 +132,7 @@ namespace CSModernUX
         public const float ChartNoteH = 20f;
         /// <summary>기사 링크 줄(관련 뉴스) 64 · 참가자 줄(음성 채널) 32.</summary>
         public const float RowArticle = 64f, RowMember = 32f;
-        /// <summary>설명 붙은 머리(PageHead35.Desc) 52 = 제목 28 + 4 + 설명 20.</summary>
+        /// <summary>설명 붙은 머리(PageHead.Desc) 52 = 제목 28 + 4 + 설명 20.</summary>
         public const float PageHeadDescH = 52f;
         /// <summary>값 줄 이름 칸이 이보다 좁으면 조작을 작은 꼴로(고르기 칸 · 슬라이더 → 스테퍼) 240 · 목록 값 글이 줄 폭에서 차지할 몫 0.4.</summary>
         public const float RowLabelMinW = 240f, RowValueShare = 0.4f;
@@ -160,7 +150,7 @@ namespace CSModernUX
         public const float CastStopW = 120f, CastCellW = 112f;
         /// <summary>퀄리 델타 바 320 × 76(r16 · 안쪽 위아래 12 · 좌우 16) · 랩 패널과 사이 8 · 델타 글 칸 80 · 막대 끝 값 ±0.5초.</summary>
         public const float DeltaBarW = 320f, DeltaBarH = 76f, DeltaGap = 8f, DeltaValueW = 80f, DeltaRange = 0.5f;
-        /// <summary>순위 변화 칸(Move35): 아이콘 → 수 2.</summary>
+        /// <summary>순위 변화 칸(Move): 아이콘 → 수 2.</summary>
         public const float MoveGap = 2f;
 
         /// <summary>

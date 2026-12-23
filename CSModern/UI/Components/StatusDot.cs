@@ -1,5 +1,5 @@
 using UnityEngine;
-using D35 = CSModernUX.CSModernDesign35;
+using D = CSModernUX.CSModernDesign;
 
 namespace CSModernUX
 {
@@ -13,22 +13,22 @@ namespace CSModernUX
         public static void Paint(Vector2 center, Color c, bool live = false)
         {
             if (!Draw.Repaint) return;
-            Draw.Dot(center, D35.Dot * 0.5f, live ? Draw.Alpha(c, LiveAlpha(Time.unscaledTime)) : c);
+            Draw.Dot(center, D.Dot * 0.5f, live ? Draw.Alpha(c, LiveAlpha(Time.unscaledTime)) : c);
         }
 
         /// <summary>진행 중 점 투명도: 1.2초마다 1 → 0.4 → 1 로 오감(곡선 Ease, CSS alternate 와 같음).</summary>
         public static float LiveAlpha(float time)
         {
-            float k = Mathf.Repeat(time, D35.LiveBlink * 2f) / D35.LiveBlink; // 0 ~ 2
-            float e = k < 1f ? D35.Ease(k) : D35.Ease(2f - k);
-            return Mathf.Lerp(1f, D35.LiveAlphaMin, e);
+            float k = Mathf.Repeat(time, D.LiveBlink * 2f) / D.LiveBlink; // 0 ~ 2
+            float e = k < 1f ? D.Ease(k) : D.Ease(2f - k);
+            return Mathf.Lerp(1f, D.LiveAlphaMin, e);
         }
 
         /// <summary>툴바 칸 구석 점 가운데: 메인 칸 위 6 · 오른쪽 6, 서브 칸(sub) 위 4 · 오른쪽 6. 칸 폭은 그대로.</summary>
         public static Vector2 CornerCenter(Rect cell, bool sub)
         {
-            float r = D35.Dot * 0.5f;
-            return new Vector2(cell.xMax - (sub ? D35.DotSubRight : D35.DotMainRight) - r, cell.y + (sub ? D35.DotSubTop : D35.DotMainTop) + r);
+            float r = D.Dot * 0.5f;
+            return new Vector2(cell.xMax - (sub ? D.DotSubRight : D.DotMainRight) - r, cell.y + (sub ? D.DotSubTop : D.DotMainTop) + r);
         }
 
         /// <summary>
@@ -41,8 +41,8 @@ namespace CSModernUX
         {
             if (!Draw.Repaint) return;
             var p = CornerCenter(cell, sub);
-            Draw.Dot(p, D35.Dot * 0.5f + D35.DotRing, ring);
-            Draw.Dot(p, D35.Dot * 0.5f, c);
+            Draw.Dot(p, D.Dot * 0.5f + D.DotRing, ring);
+            Draw.Dot(p, D.Dot * 0.5f, c);
         }
 
         static string[] counts;
@@ -64,7 +64,7 @@ namespace CSModernUX
         public static float CountWidth(int n)
         {
             string t = CountText(n);
-            return t == null ? 0f : Draw.NumWidth(t, D35.FontCaption) + D35.CountPadX * 2f;
+            return t == null ? 0f : Draw.NumWidth(t, D.FontCaption) + D.CountPadX * 2f;
         }
 
         /// <summary>
@@ -75,9 +75,9 @@ namespace CSModernUX
         {
             float w = CountWidth(n);
             if (w <= 0f || !Draw.Repaint) return w;
-            var r = new Rect(x, centerY - D35.CountH * 0.5f, w, D35.CountH);
-            Draw.Round(r, Pal.GroundPage, D35.CountH * 0.5f);
-            Draw.Num(r, CountText(n), D35.FontCaption, Pal.InkTxt, TextAnchor.MiddleCenter);
+            var r = new Rect(x, centerY - D.CountH * 0.5f, w, D.CountH);
+            Draw.Round(r, Pal.GroundPage, D.CountH * 0.5f);
+            Draw.Num(r, CountText(n), D.FontCaption, Pal.InkTxt, TextAnchor.MiddleCenter);
             return w;
         }
     }

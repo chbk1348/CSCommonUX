@@ -1,34 +1,35 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
+using D = CSModernUX.CSModernDesign;
 
 namespace CSModernUX
 {
-    /// <summary>
-    /// CSModernUX.Tooltip — 짙은 알약 말풍선(시안): Look.TipFill 면 · 반지름 14 · 안쪽 위 10 · 아래 11 · 좌우 14 · 글 12.5 Look.TipInk · 줄바꿈 최대 폭 300,
-    /// 가리키는 칸과 10 떨어짐 · 꼬리 높이 5(왼쪽 끝에서 24 안) · 그림자 없음. 0.4초 머물면 뜸(Delay — CSModernToolbar.DrawTip).
-    /// </summary>
+    /// <summary>말풍선: 글 12 · 모서리 8. 가리키는 칸 아래(화면 밖이면 위), 긴 글은 폭 300 에서 줄바꿈.</summary>
     public static class Tooltip
     {
-        public const float MaxW = 300f, PadX = 14f, PadTop = 10f, PadBottom = 11f, Radius = 14f, Font = 12.5f, Gap = 10f, Tail = 5f, TailInset = 24f, Delay = 0.4f;
+        const float MaxW = 300f, PadY = 8f;
+        static string floatTip;
+        static float floatSince, floatSeen;
 
-        /// <summary>anchor(가리키는 칸) 아래에(화면 밖이면 위로) 말풍선을 그림.</summary>
         public static void Draw(Rect anchor, string text)
         {
             if (!CSModernUX.Draw.Repaint || string.IsNullOrEmpty(text)) return;
-            float tw = Mathf.Min(MaxW - PadX * 2f, CSModernUX.Draw.TextWidth(text, Font) + 2f);
-            float th = CSModernUX.Draw.TextHeight(text, Font, tw);
-            float w = tw + PadX * 2f, h = th + PadTop + PadBottom;
-            float x = Mathf.Clamp(anchor.center.x - w * 0.5f, 8f, CSModernUX.Draw.Width - w - 8f);
-            bool above = anchor.yMax + Gap + h > CSModernUX.Draw.Height - 8f;
-            float y = above ? anchor.y - Gap - h : anchor.yMax + Gap;
-            var r = new Rect(x, y, w, h);
-            CSModernUX.Draw.Round(r, Look.TipFill, Mathf.Min(Radius, h * 0.5f));
-            float tx = Mathf.Clamp(anchor.center.x, r.x + TailInset, r.xMax - TailInset);
-            // 꼬리: 가리키는 쪽을 향한 세모(1px 줄을 쌓아 그림)
-            for (int i = 0; i < Tail; i++)
-                CSModernUX.Draw.Fill(new Rect(tx - (i + 1), above ? r.yMax + Tail - 1f - i : r.y - Tail + i, 2f * (i + 1), 1f), Look.TipFill);
-            CSModernUX.Draw.Text(new Rect(r.x + PadX, r.y + PadTop, tw, th), text, Font, Look.TipInk, false, TextAnchor.UpperLeft, true);
+            float tw = Mathf.Min(MaxW - D.TipPadX * 2f, Mathf.Ceil(CSModernUX.Draw.TextWidth(text, D.FontCaption)) + 2f);
+            float w = tw + D.TipPadX * 2f, h = Mathf.Max(D.TipH, Mathf.Ceil(CSModernUX.Draw.TextHeight(text, D.FontCaption, tw)) + PadY * 2f);
+            float x = Mathf.Clamp(Mathf.Round(anchor.center.x - w * 0.5f), D.Step8, CSModernUX.Draw.Width - w - D.Step8);
+            bool above = anchor.yMax + D.TipGap + h > CSModernUX.Draw.Height - D.Step8;
+            var r = new Rect(x, above ? anchor.y - D.TipGap - h : anchor.yMax + D.TipGap, w, h);
+            CSModernUX.Draw.Box(r, Pal.GroundRaised, Pal.Hairline, D.RadiusCtrl);
+            CSModernUX.Draw.Text(new Rect(r.x + D.TipPadX, r.y, tw, h), text, D.FontCaption, Pal.InkTxt, false, TextAnchor.MiddleLeft, true);
+        }
+
+        /// <summary>창 밖(게임 화면 위 런처 등) 말풍선: anchor 위에 0.4초 머물면 바로 그림. OnGUI 맨 끝에서 부름.</summary>
+        public static void Float(Rect anchor, string text, bool show = true)
+        {
+            if (!show || string.IsNullOrEmpty(text) || !CSModernUX.Draw.Hover(anchor) || CSModernUX.Draw.Holding) return;
+            float now = Time.unscaledTime;
+            if (text != floatTip || now - floatSeen > 0.1f) { floatTip = text; floatSince = now; }
+            floatSeen = now;
+            if (now - floatSince >= D.TipDelay) Draw(anchor, text);
         }
     }
 }

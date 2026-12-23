@@ -64,7 +64,7 @@ namespace CSModernUX
         {
             bool fl = t.Phase > 0;
             float w = fl ? FlightWidth(t) : CSModernDesign.TagPadL + CSModernDesign.TagBarW + CSModernDesign.TagGap + Mathf.Max(Line1W(t), Line2W(t)) + CSModernDesign.TagPadR;
-            float h = fl ? CSModernDesign.FlightH : CSModernDesign.TagH;
+            float h = fl ? CSModernDesign.FlightH : CSModernDesign.TrainTagH;
             float bottom = foot.y - CSModernDesign.TagFoot * 0.5f - CSModernDesign.TagStemH;
             return new Rect(Mathf.Round(foot.x - w * 0.5f), Mathf.Round(bottom - h), w, h);
         }

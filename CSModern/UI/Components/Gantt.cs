@@ -23,9 +23,9 @@ namespace CSModernUX
         public static Color Grid => Section.WellFill;
         /// <summary>메달 결정전 면 · 글(진행 전 · 중 / 끝남) — 히어로 '메달 결정전' 알약도 같은 색.</summary>
         public static Color MedalFill => Pal.MedalGold;
-        public static Color MedalInk => Pal.GanttMedalInkLight;
-        public static Color MedalDoneFill => Pal.GanttMedalDoneLight;
-        public static Color MedalDoneInk => Pal.GanttMedalDoneInkLight;
+        public static Color MedalInk => Pal.GanttMedalInk;
+        public static Color MedalDoneFill => Pal.GanttMedalDone;
+        public static Color MedalDoneInk => Pal.GanttMedalDoneInk;
 
         public static Color Fill(State st, bool medal) => medal ? (st == State.Done ? MedalDoneFill : MedalFill) : st == State.Done ? Section.WellFill : st == State.Live ? Section.Plate : Look.PillNeutral;
 

@@ -1,37 +1,24 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
+using D = CSModernUX.CSModernDesign;
 
 namespace CSModernUX
 {
-    /// <summary>
-    /// CSModernUX.IconButton — 아이콘 원 단추(시안 'CSModernUX.IconButton'): 지름 40 · 아이콘 20 · 평소 면 없이 Look.BarOff, 호버 = 회색 원 면 + 짙은 아이콘,
-    /// 켜짐 = 모드 파스텔 원(파스텔 글), 꺼짐 = 흐린 아이콘. 누르면 0.88배.
-    /// </summary>
+    /// <summary>아이콘만 단추: 40 정사각 · 모서리 8. 평소 면 없음, 켜짐 = 고른 칸 면. tip = 툴팁이자 이름.</summary>
     public static class IconButton
     {
-        /// <summary>지름 · 아이콘 · 누름 배율.</summary>
-        public const float Size = 40f, IconSize = 20f, PressScale = 0.88f;
+        public const float Size = D.BtnH;
 
         public static float At(float x, float cy, string icon, bool on, string tip, bool draw, Action click, Color? color = null, bool enabled = true)
         {
             if (!draw) return Size;
             var r = new Rect(x, Mathf.Round(cy - Size * 0.5f), Size, Size);
-            int key = Look.Key(r, icon, tip) ^ 0x4cf5ad43;
-            float pr = Look.Press(key, r, enabled);
-            float onT = CSModernAnim.Toward(key ^ 0x5bd1e995, on ? 1f : 0f, 9f);
-            if (Draw.Repaint)
-            {
-                float rad = Size * 0.5f;
-                Draw.BeginScale(r.center, Look.PressScale(pr, PressScale));
-                if (onT > 0.01f) Draw.Round(r, Draw.Alpha(Look.PastelFill, onT), rad);
-                Color fg = !enabled ? Look.IconOffInk : Color.Lerp(color ?? Look.BarOff, Look.PastelInk, onT);
-                Draw.Icon(icon, new Rect(Mathf.Round(r.center.x - IconSize * 0.5f), Mathf.Round(r.center.y - IconSize * 0.5f), IconSize, IconSize), fg, 24f, 1.9f);
-                Draw.EndScale();
-            }
-            CSModernUX.CSModernToolbar.Tip(r, tip);
-            if (enabled && Draw.Button(r)) click?.Invoke();
+            if (Paint(r, icon, tip, on ? Tone.Neutral : Tone.Text, D.IconM, enabled, Surface.Kind.Card, on ? Pal.InkTxt : color)) click?.Invoke();
             return Size;
         }
+
+        public static bool Paint(Rect r, string icon, string tip, Tone tone = Tone.Text, float iconSize = D.IconM, bool enabled = true,
+            Surface.Kind on = Surface.Kind.Card, Color? iconInk = null, Color accent = default, Color onAccent = default) =>
+            Button.Paint(r, null, tone, accent, onAccent, icon, enabled, false, tip, on, iconSize, iconInk);
     }
 }

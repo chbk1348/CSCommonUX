@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CSModernUX
 {
     /// <summary>
-    /// CSModernUX.Plot — 점 배치도(시안 3.0 '고른 경기장' 위 구역 그림, 실제 지도 아님): Tile 면 · 높이 = 폭 × Aspect,
+    /// CSModernUX.Plot — 점 배치도(시안 3.0 '고른 경기장' 위 구역 그림, 실제 지도 아님): 높이 = 폭 × Aspect,
     /// 구역 범위 = Look.HeroFill 면 + Look.PastelStrong 선 1.5, 점 10(Section.Plate 테두리 2) — 보통 Look.PillSub · 고름 Look.PastelInk · 뺌 Look.PillLine,
     /// 지금 고른 점 16(Look.PastelStrong · 바깥 Look.PastelInk 고리 2) + 위 이름 알약 24(Section.Plate · Section.PlateLine).
     /// 게임 좌표(x, z — 북쪽 z 큼)를 같은 축척(가로세로 비율 유지)으로 칸 가운데에 놓음, 범위가 MinSpan 보다 작으면 MinSpan 으로.
@@ -31,7 +31,6 @@ namespace CSModernUX
         {
             if (Draw.Repaint)
             {
-                Tile.Frame(r, false, true, false);
                 if (zone.width > 0f)
                 {
                     Vector2 a = Place(r, bounds, new Vector2(zone.xMin, zone.yMax)), b = Place(r, bounds, new Vector2(zone.xMax, zone.yMin));

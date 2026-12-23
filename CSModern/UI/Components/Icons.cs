@@ -22,17 +22,5 @@ namespace CSModernUX
         /// <summary>모드 나가기(문 + 바깥 화살표) · 확정 체크(독 FAB).</summary>
         public const string Exit = "M9 21H5V3h4M16 17l5-5-5-5M21 12H9";
         public const string Done = "M5 12.5L9.5 17L19 7.5";
-
-        /// <summary>한 글자 단추 글 → 아이콘(− + × ‹ › ✓), 없으면 null.</summary>
-        public static string ForGlyph(string text) => text switch
-        {
-            "−" or "-" => Minus,
-            "+" => Plus,
-            "×" or "x" => Close,
-            "‹" or "<" => Left,
-            "›" or ">" => Right,
-            "✓" => Check,
-            _ => null,
-        };
     }
 }

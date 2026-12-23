@@ -12,13 +12,6 @@ namespace CSModernUX
     {
         public const float Radius = 20f, PadX = 18f, NameFont = 14f, SubFont = 12f, LineGap = 3f, PressScale = 0.95f, FadeSeconds = 0.2f;
 
-        /// <summary>바탕만 그림(안에 단추가 있는 타일 — 타일 자체는 누르지 않음).</summary>
-        public static void Frame(Rect r, bool on, bool enabled = true, bool hoverable = true)
-        {
-            int key = Look.Key(r, "tile");
-            Back(r, key, on, enabled);
-        }
-
         static void Back(Rect r, int key, bool on, bool enabled, bool danger = false)
         {
             float onT = CSModernAnim.Toward(key ^ 0x5bd1e995, on ? 1f : 0f, 1f / FadeSeconds);

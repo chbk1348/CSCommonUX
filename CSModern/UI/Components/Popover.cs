@@ -13,7 +13,7 @@ namespace CSModernUX
 
 
         /// <summary>카드 · 판 면(Dialog 도 같이 씀).</summary>
-        public static Color Surface => CSModernTheme.Light ? Pal.DialogSurfaceLight : Pal.Card;
+        public static Color Surface => Pal.Dialog;
 
         /// <summary>카드 바탕 + 선 + 꼬리(tailX 에서 아래 변 — tailBelow = false 면 위 변을 가리킴).</summary>
         public static void Frame(Rect r, float tailX, bool tailBelow = true)
