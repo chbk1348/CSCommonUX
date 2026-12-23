@@ -36,7 +36,7 @@ namespace CSModernUX
         public virtual string Channel => "개발 중";
 
         /// <summary>공유 UI(CSModernUX) 판: 설정 패널 판 줄과 로그에 보임.</summary>
-        public const string UXVersion = "4.0.0";
+        public const string UXVersion = "4.0.1";
 
         public string VersionText
         {

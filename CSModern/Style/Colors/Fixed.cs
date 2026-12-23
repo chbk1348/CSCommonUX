@@ -7,6 +7,8 @@ namespace CSModernUX
     {
         /// <summary>시리즈 테마가 바꾸지 않는 로고 빨강(레드 플래그 띠 · 소프트 타이어 · 과열 · 나침반 북쪽 · 폴).</summary>
         public static readonly Color FixedRed = Draw.Hex("#E10600");
+        /// <summary>오륜 공식 색(파랑 · 노랑 · 검정 · 초록 · 빨강). 검정은 어두운 바탕에서 안 보여 다크에서는 Strong 을 씀.</summary>
+        public static readonly Color RingBlue = Draw.Hex("#0081C8"), RingYellow = Draw.Hex("#FCB131"), RingBlack = Draw.Hex("#000000"), RingGreen = Draw.Hex("#00A651"), RingRed = Draw.Hex("#EE334E");
         /// <summary>WEC 방송 타워: 짙은 남색 판 · 상황 띠 빨강 그라데이션(왼쪽 → 오른쪽 끝). 화면 위 방송 그래픽이라 라이트 테마에서도 같음.</summary>
         public static readonly Color WecTowerBg = Draw.Hex("#0B1B3A"), WecBand = Draw.Hex("#E4162B"), WecBandEnd = Draw.Hex("#7C0A1A");
         /// <summary>NASCAR 방송 타워: 검정 판 · 짝수 줄 · 순위 칸 · 시리즈 이름 띠(회색) · 바깥 테두리(밝은 초록). 라이트 테마에서도 같음.</summary>
