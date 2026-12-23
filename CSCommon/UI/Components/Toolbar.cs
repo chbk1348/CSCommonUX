@@ -24,9 +24,10 @@ namespace CSCommonUX
         /// 고른 칸을 옮기면 칸 폭이 CSCommonAnim.Smooth 로 늘고 줄며 글은 열린 만큼 나타남. 누르면 0.96배, 안 고른 칸 호버 = 옅은 알약. cur = -1 이면 고른 칸 없음(설정 FAB 를 고름).
         /// fabIcon 이 있으면 알약 오른쪽 12 에 지름 64 설정 FAB(fabSelected 면 파스텔 채움, fabLabel = 툴팁)를 둠. 알약은 늘 창 가운데(FAB 는 바깥 오른쪽).
         /// extra(칸 번호, 칸, 고름) 로 칸 위에 뱃지 등을 덧그림. 눌러서 뗀 칸 번호(없으면 -1), FAB 를 눌러 떼면 fabHit.
+        /// named = 모든 칸에 이름을 늘 보임(칸 폭 고정 · 칸 사이 4 — 탭을 바꿔도 자리가 그대로, BackFab 도 같은 값으로).
         /// 서브 알약이 있으면 SubToolBar.Bar 를 이것보다 먼저 부를 것(서브 알약이 이 알약 뒤 층에서 뜯어져 나옴). 모든 이벤트 종류에서 불러야 함.
         /// </summary>
-        public static int Bar(Rect window, int count, int cur, Func<int, string> icon, Func<int, string> label, string fabIcon, string fabLabel, bool fabSelected, out bool fabHit, Action<int, Rect, bool> extra = null, string id = "main")
+        public static int Bar(Rect window, int count, int cur, Func<int, string> icon, Func<int, string> label, string fabIcon, string fabLabel, bool fabSelected, out bool fabHit, Action<int, Rect, bool> extra = null, string id = "main", bool named = false)
         {
             fabHit = false;
             if (count <= 0 || label == null) return -1;
@@ -36,15 +37,15 @@ namespace CSCommonUX
                 lwBuf = new float[count];
             }
             int wKey = CSCommonAnim.Key("toolbar.w", id), tabKey = CSCommonAnim.Key("toolbar.tab", id);
-            float sum = 0f;
+            float sum = 0f, gap = CellGap(named);
             for (int i = 0; i < count; i++)
             {
                 lwBuf[i] = Mathf.Ceil(Draw.TextWidth(label(i), PillBar.Font, true));
-                wBuf[i] = CSCommonAnim.Smooth(wKey ^ (i + 1) * 7919, i == cur ? PillBar.CellW(lwBuf[i]) : PillBar.IdleW, 18f);
+                wBuf[i] = named ? PillBar.CellW(lwBuf[i]) : CSCommonAnim.Smooth(wKey ^ (i + 1) * 7919, i == cur ? PillBar.CellW(lwBuf[i]) : PillBar.IdleW, 18f);
                 sum += wBuf[i];
             }
             bool fab = !string.IsNullOrEmpty(fabIcon);
-            float barW = PillBar.Width(sum, count, PillBar.DockGap, PillBar.PadX);
+            float barW = PillBar.Width(sum, count, gap, PillBar.PadX);
             // shortcut: 창보다 넓어도 칸을 줄이지 않음(넘침) — 탭이 아주 많은 모드가 생기면 안 고른 칸 폭부터 줄일 것
             var bar = new Rect(PillBar.Left(window.center.x, barW), Top(window), barW, PillBar.Height); // 알약은 늘 창 가운데(서브 알약과 같은 축) · FAB 는 그 오른쪽 12
             // 알약 판 + 설정 FAB 줄 전체(칸 사이 · 여백 · FAB 사이 포함)가 클릭 · 호버 · 휠을 먹음 — 먼저 그린 창 몸통 단추로 새지 않게
@@ -60,26 +61,34 @@ namespace CSCommonUX
                 bool sel = i == cur;
                 int k = tabKey ^ (i + 1) * 7919;
                 string name = label(i);
-                PillBar.Cell(c, icon?.Invoke(i), name, lwBuf[i], PillBar.Open(wBuf[i], PillBar.CellW(lwBuf[i])), Look.Press(k, c));
+                float open = named ? CSCommonAnim.Smooth(wKey ^ (i + 1) * 7919, sel ? 1f : 0f, 18f) : PillBar.Open(wBuf[i], PillBar.CellW(lwBuf[i]));
+                PillBar.Cell(c, icon?.Invoke(i), name, lwBuf[i], open, Look.Press(k, c), named);
                 extra?.Invoke(i, c, sel);
-                if (!sel) CSCommonUX.CSCommonToolbar.Tip(c, name);
+                if (!sel && !named) CSCommonUX.CSCommonToolbar.Tip(c, name);
                 if (Draw.Button(c)) hit = i;
-                x += wBuf[i] + PillBar.DockGap;
+                x += wBuf[i] + gap;
             }
             if (fab) fabHit = Fab.In(new Rect(bar.xMax + PillBar.FabGap, bar.y, PillBar.FabSize, PillBar.FabSize), fabIcon, FabTone.Plain, fabSelected, fabLabel);
             Draw.EndOverlay();
             return hit;
         }
 
+        static float CellGap(bool named) => named ? PillBar.SubCellGap : PillBar.DockGap;
+
         /// <summary>
         /// 상세 화면 뒤로 FAB: 알약 왼쪽 FabGap 에 지름 FabSize 원(꺾쇠 왼쪽, 설정 FAB 와 대칭). count · selectedLabel 은 Bar 에 넘긴 칸 수 · 고른 칸 이름 —
-        /// 알약 폭은 고른 칸이 다 열린 값으로 셈(상세 안에서는 탭이 안 바뀜). tooltip = 툴팁 · 접근성 이름("○○으로"). Bar 다음에 부를 것. 눌러서 떼면 참.
+        /// 알약 폭은 고른 칸이 다 열린 값으로 셈(상세 안에서는 탭이 안 바뀜). names 를 넘기면 Bar 의 named 와 같은 폭(모든 칸 이름). tooltip = 툴팁 · 접근성 이름("○○으로"). Bar 다음에 부를 것. 눌러서 떼면 참.
         /// </summary>
-        public static bool BackFab(Rect window, int count, string selectedLabel, string tooltip)
+        public static bool BackFab(Rect window, int count, string selectedLabel, string tooltip, Func<int, string> names = null)
         {
             if (count <= 0) return false;
             float sum = PillBar.IdleW * (count - 1) + PillBar.CellW(Mathf.Ceil(Draw.TextWidth(selectedLabel ?? "", PillBar.Font, true)));
-            float left = PillBar.Left(window.center.x, PillBar.Width(sum, count, PillBar.DockGap, PillBar.PadX));
+            if (names != null)
+            {
+                sum = 0f;
+                for (int i = 0; i < count; i++) sum += PillBar.CellW(Mathf.Ceil(Draw.TextWidth(names(i), PillBar.Font, true)));
+            }
+            float left = PillBar.Left(window.center.x, PillBar.Width(sum, count, CellGap(names != null), PillBar.PadX));
             var b = new Rect(left - PillBar.FabGap - PillBar.FabSize, Top(window), PillBar.FabSize, PillBar.FabSize);
             Draw.Block(b);
             Draw.BeginOverlay();

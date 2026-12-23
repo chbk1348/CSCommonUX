@@ -161,19 +161,19 @@ namespace CSCommonUX
         /// 알약 칸(그리기만): open = 열린 정도(Open) — 열린 만큼 파스텔 채움 · 아이콘 색 · 이름이 나타남. 안 고른 칸은 hover 때 옅은 알약 바탕.
         /// [아이콘 + 8 + 이름] 한 덩어리를 칸 가운데(아이콘이 없으면 이름만 가운데), 누르면(press 0 ~ 1) 0.96배.
         /// </summary>
-        public static void Cell(Rect cell, string icon, string label, float labelW, float open, float press)
+        public static void Cell(Rect cell, string icon, string label, float labelW, float open, float press, bool named = false)
         {
             if (!Draw.Repaint) return;
-            float rad = cell.height * 0.5f;
+            float rad = cell.height * 0.5f, shown = named ? 1f : open;
             Draw.BeginScale(cell.center, Look.PressScale(press, PressScale));
             if (open > 0.01f) Draw.Round(cell, Draw.Alpha(Look.PastelFill, open), rad);
             bool hasIcon = !string.IsNullOrEmpty(icon);
             Color ink = Color.Lerp(Look.BarOff, Look.PastelInk, open);
             // 이름이 없는 칸(독 설정 막대)은 아이콘만 가운데
-            float gap = hasIcon && !string.IsNullOrEmpty(label) ? IconGap * open : 0f, iw = hasIcon ? IconSize : 0f;
-            float x = cell.center.x - (hasIcon ? iw + gap + labelW * open : labelW) * 0.5f;
+            float gap = hasIcon && !string.IsNullOrEmpty(label) ? IconGap * shown : 0f, iw = hasIcon ? IconSize : 0f;
+            float x = cell.center.x - (hasIcon ? iw + gap + labelW * shown : labelW) * 0.5f;
             if (hasIcon) Draw.Icon(icon, new Rect(Mathf.Round(x), Mathf.Round(cell.center.y - IconSize * 0.5f), IconSize, IconSize), ink, 24f, Stroke);
-            float a = hasIcon ? Mathf.Clamp01(open * 2f - 1f) : 1f;
+            float a = hasIcon ? Mathf.Clamp01(shown * 2f - 1f) : 1f;
             if (a > 0.01f && !string.IsNullOrEmpty(label))
                 Draw.Text(new Rect(Mathf.Round(x + iw + gap), cell.y, labelW + 2f, cell.height), label, Font, Draw.Alpha(ink, a), true, TextAnchor.MiddleLeft);
             Draw.EndScale();
