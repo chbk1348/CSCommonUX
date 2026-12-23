@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ColossalFramework.UI;
 using UnityEngine;
+using D35 = CSCommonUX.CSCommonDesign35;
 
 namespace CSCommonUX
 {
@@ -27,6 +28,13 @@ namespace CSCommonUX
         protected virtual string LogoIcon => null;
 
         protected virtual string Title => CSCommonModBase.Instance?.BaseName ?? "";
+
+        /// <summary>3.5 창 설정 화면 꼴(3.8.10, 기본 꺼짐): 카드 · 우물 없이 묶음 사이 선만, 큰 제목, 줄 64, 3.5 부품. 켜면 강조 색 두 개도 정함.</summary>
+        protected virtual bool Flat35(out Color accent, out Color onAccent)
+        {
+            accent = onAccent = default;
+            return false;
+        }
 
         protected abstract void Build();
 
@@ -147,12 +155,14 @@ namespace CSCommonUX
             {
                 cur = i;
                 CSCommonUX.Select.Close();
-            });
+            }, r.width - Pad * 2f);
 
             float top = ty + TabBarH + 12f;
             // CSCommonUX.Section: 좌우 · 아래 PanelPad 안쪽에 우물(바탕 창 띠) — 그 안에 플레이트
             var view = new Rect(r.x + Pad, top, r.width - Pad * 2f, r.yMax - Pad - top);
-            pages[cur].Draw(view);
+            Surface.Flat = Flat35(out CSCommonSection.Accent, out CSCommonSection.OnAccent);
+            try { pages[cur].Draw(view); }
+            finally { Surface.Flat = false; }
         }
 
         void DrawHead(Rect h)
@@ -233,7 +243,8 @@ namespace CSCommonUX
 
         internal void Draw(Rect view)
         {
-            float pad = CSCommonUX.Section.WellPad, gap = CSCommonUX.Section.Gap;
+            bool flat = Surface.Flat;
+            float pad = flat ? 0f : CSCommonUX.Section.WellPad, gap = flat ? D35.GroupGap : CSCommonUX.Section.Gap;
             var inner = new Rect(view.x + pad, view.y + pad, view.width - pad * 2f, view.height - pad * 2f);
             float w = inner.width;
             var e = Event.current;
@@ -247,7 +258,7 @@ namespace CSCommonUX
             if (CSCommonUX.ScrollBar.Handle(bar, contentH, ref scroll)) CSCommonUX.Select.Close();
             scroll = Mathf.Clamp(scroll, 0f, Mathf.Max(0f, contentH - inner.height));
 
-            CSCommonUX.Section.Well(view);
+            if (!flat) CSCommonUX.Section.Well(view);
             // 부드러운 스크롤: 휠은 목표(scroll)를 바꾸고 그림 · 입력은 다가가는 값(shown)으로
             float shown = CSCommonUX.CSCommonAnim.Smooth(CSCommonUX.CSCommonAnim.Key("options.page", Name), scroll, 16f);
             CSCommonUX.Draw.BeginClip(inner, new Vector2(0f, shown));
@@ -282,7 +293,14 @@ namespace CSCommonUX
     /// </summary>
     public sealed class CSCommonSection
     {
-        const float Pad = CSCommonUX.Section.Pad, RowPad = CSCommonDesign.CardRowPad, RowIn = 0f; // 글 · 부품이 제목 칩 왼쪽 끝 선에 맞음(안쪽 여백 없음)
+        const float RowIn = 0f; // 글 · 부품이 제목 칩 왼쪽 끝 선에 맞음(안쪽 여백 없음)
+
+        /// <summary>Flat35 패널의 강조 색(패널이 그리기 직전에 정함).</summary>
+        internal static Color Accent, OnAccent;
+
+        static float Pad => Surface.Flat ? D35.CardPad : CSCommonUX.Section.Pad;
+        static float RowPad => Surface.Flat ? D35.Step8 : CSCommonDesign.CardRowPad;
+        static float RowMin => Surface.Flat ? D35.RowSettingDesc : CSCommonUX.Section.RowH;
 
         enum Kind { Toggle, Steps, Slider, Button, Info, Note, Progress }
 
@@ -351,12 +369,15 @@ namespace CSCommonUX
         public void Note(string text, Color? color = null) =>
             rows.Add(new Row { Kind = Kind.Note, Desc = text, NoteColor = color ?? Pal.Sub });
 
-        static float RightWidth(Row r) => r.Kind switch
+        /// <summary>3.5 꼴에서 이름 칸이 RowLabelMinW 넘게 남으면 고르기 칸을 펼침, 아니면 선택 상자.</summary>
+        static bool Segments(Row r, float inner) => Surface.Flat && inner - Segmented35.Width(r.Steps) - 16f >= D35.RowLabelMinW;
+
+        static float RightWidth(Row r, float inner) => r.Kind switch
         {
-            Kind.Toggle => 46f,
-            Kind.Steps => 220f,
+            Kind.Toggle => Surface.Flat ? D35.SwitchW : 46f,
+            Kind.Steps => Segments(r, inner) ? Segmented35.Width(r.Steps) : 220f,
             Kind.Slider => r.Steps != null && r.Steps.Length > 0 ? 430f : 300f,
-            Kind.Button => CSCommonUX.Button.Width(null, r.Text) + ButtonValueWidth(r),
+            Kind.Button => (Surface.Flat ? Button35.Width(null, r.Text, true) : CSCommonUX.Button.Width(null, r.Text)) + ButtonValueWidth(r),
             Kind.Info => 220f + InfoBadgeWidth(r),
             Kind.Progress => 300f,
             _ => 0f,
@@ -386,7 +407,7 @@ namespace CSCommonUX
         // inner = 행 폭(알약) — 글 · 부품은 그 안 좌우 RowIn 안쪽
         float TextWidth(Row r, float inner)
         {
-            float rw = RightWidth(r), w = inner - RowIn * 2f;
+            float rw = RightWidth(r, inner), w = inner - RowIn * 2f;
             return rw > 0f ? w - rw - 16f : w;
         }
 
@@ -399,7 +420,7 @@ namespace CSCommonUX
             return h;
         }
 
-        float RowHeight(Row r, float inner) => Mathf.Max(CSCommonUX.Section.RowH, Mathf.Max(TextHeight(r, inner), ControlHeight(r)) + RowPad * 2f);
+        float RowHeight(Row r, float inner) => Mathf.Max(RowMin, Mathf.Max(TextHeight(r, inner), ControlHeight(r)) + RowPad * 2f);
 
         bool HasTitle => !string.IsNullOrEmpty(title);
 
@@ -422,20 +443,30 @@ namespace CSCommonUX
         internal float Measure(float width)
         {
             float inner = width - Pad * 2f;
+            if (Surface.Flat)
+            {
+                float body = 0f;
+                foreach (var r in rows) body += RowHeight(r, inner);
+                return Surface.Height(Surface.Kind.Card, body, HasTitle);
+            }
             return Pad + Head(inner) + BodyHeight(inner) + CSCommonUX.Section.PadBottom;
         }
 
         internal void Draw(Rect card)
         {
-            float inner = card.width - Pad * 2f, x = card.x + Pad;
-            CSCommonUX.Section.Frame(card);
-            float by = card.y + Pad;
-            if (HasTitle)
+            float inner = card.width - Pad * 2f, x = card.x + Pad, by = card.y + Pad;
+            if (Surface.Flat)
+            {
+                var c = Surface.Frame(card, Surface.Kind.Card);
+                if (HasTitle) by = Surface.Head(c, Surface.Kind.Card, title, desc);
+            }
+            else CSCommonUX.Section.Frame(card);
+            if (HasTitle && !Surface.Flat)
             {
                 CSCommonUX.Section.Title(new Rect(x, by, inner, CSCommonUX.Section.HeadHeight(title, inner)), title, DescInPill(inner) ? desc : null);
                 by += Head(inner);
             }
-            if (DescAsText(inner))
+            if (!Surface.Flat && DescAsText(inner))
             {
                 float dh = CSCommonUX.Draw.TextHeight(desc, 12f, inner - RowIn * 2f);
                 if (CSCommonUX.Draw.Repaint) CSCommonUX.Draw.Text(new Rect(x + RowIn, by, inner - RowIn * 2f, dh), desc, 12f, Pal.Sub, false, TextAnchor.UpperLeft, true);
@@ -454,6 +485,7 @@ namespace CSCommonUX
             var row = new Rect(pill.x + RowIn, pill.y, pill.width - RowIn * 2f, pill.height);
             float top = row.y + RowPad, body = row.height - RowPad * 2f, cy = top + body * 0.5f;
             float lw = TextWidth(r, inner);
+            bool flat = Surface.Flat;
 
             if (CSCommonUX.Draw.Repaint)
             {
@@ -465,26 +497,32 @@ namespace CSCommonUX
                     if (!string.IsNullOrEmpty(r.Label))
                     {
                         float lh = CSCommonUX.Draw.TextHeight(r.Label, 14f, lw);
-                        CSCommonUX.Draw.Text(new Rect(row.x, ty, lw, lh), r.Label, 14f, Pal.Txt, false, TextAnchor.UpperLeft, true);
+                        CSCommonUX.Draw.Text(new Rect(row.x, ty, lw, lh), r.Label, 14f, flat ? Pal.InkTxt : Pal.Txt, false, TextAnchor.UpperLeft, true);
                         ty += lh + 2f;
                     }
                     if (!string.IsNullOrEmpty(r.Desc))
-                        CSCommonUX.Draw.Text(new Rect(row.x, ty, lw, CSCommonUX.Draw.TextHeight(r.Desc, 12f, lw)), r.Desc, 12f, Pal.Dim, false, TextAnchor.UpperLeft, true);
+                        CSCommonUX.Draw.Text(new Rect(row.x, ty, lw, CSCommonUX.Draw.TextHeight(r.Desc, 12f, lw)), r.Desc, 12f, flat ? Pal.InkDim : Pal.Dim, false, TextAnchor.UpperLeft, true);
                 }
             }
 
-            float rw = RightWidth(r), rx = row.xMax - rw;
+            float rw = RightWidth(r, inner), rx = row.xMax - rw;
             switch (r.Kind)
             {
                 case Kind.Toggle:
                 {
                     bool on = r.GetBool();
-                    if (CSCommonUX.Switch.In(new Rect(rx, Mathf.Round(cy - CSCommonDesign.SwitchH * 0.5f), CSCommonDesign.SwitchW, CSCommonDesign.SwitchH), on)) Safe(() => r.SetBool(!on), r.Label);
+                    if (flat ? Switch35.Paint(Switch35.At(row), on, Accent, OnAccent) : CSCommonUX.Switch.In(new Rect(rx, Mathf.Round(cy - CSCommonDesign.SwitchH * 0.5f), CSCommonDesign.SwitchW, CSCommonDesign.SwitchH), on)) Safe(() => r.SetBool(!on), r.Label);
                     break;
                 }
                 case Kind.Steps:
                 {
                     int cur = Mathf.Clamp(r.GetStep(), 0, r.Steps.Length - 1);
+                    if (Segments(r, inner))
+                    {
+                        Segmented35.Paint(new Rect(rx, Mathf.Round(cy - D35.SegH * 0.5f), rw, D35.SegH), r.Steps, cur, out int picked);
+                        if (picked >= 0) Safe(() => r.SetStep(picked), r.Label);
+                        break;
+                    }
                     CSCommonUX.Select.In(new Rect(rx, Mathf.Round(cy - 20f), rw, 40f), r.Steps[cur], null, r.Steps, null, cur,
                         i => Safe(() => r.SetStep(i), r.Label));
                     break;
@@ -498,7 +536,8 @@ namespace CSCommonUX
                     const float dropW = 178f, dropGap = 12f;
                     float boxR = hasSteps ? row.xMax - dropW - dropGap : row.xMax;
                     float v = r.GetFloat();
-                    float nv = CSCommonUX.Slider.In(new Rect(rx, Mathf.Round(cy - 9f), boxR - rx - valueW - 12f, 18f), v, r.Min, r.Max, r.Step, Look.PastelStrong, out _, r.Format(v));
+                    var track = new Rect(rx, Mathf.Round(cy - 9f), boxR - rx - valueW - 12f, 18f);
+                    float nv = flat ? Slider35.Paint(track, v, r.Min, r.Max, r.Step, out _) : CSCommonUX.Slider.In(track, v, r.Min, r.Max, r.Step, Look.PastelStrong, out _, r.Format(v));
                     if (!Mathf.Approximately(nv, v)) Safe(() => r.SetFloat(nv), r.Label);
                     if (hasSteps)
                     {
@@ -509,8 +548,9 @@ namespace CSCommonUX
                     if (CSCommonUX.Draw.Repaint)
                     {
                         var vr = new Rect(boxR - valueW, Mathf.Round(cy - valueH * 0.5f), valueW, valueH);
-                        CSCommonUX.Draw.Round(vr, Look.Pill, valueH * 0.5f);
-                        CSCommonUX.Draw.TextFit(vr, r.Format(r.GetFloat()), valueFont, Look.BarInk, true, TextAnchor.MiddleCenter);
+                        if (!flat) CSCommonUX.Draw.Round(vr, Look.Pill, valueH * 0.5f);
+                        if (flat) CSCommonUX.Draw.TextFit(vr, r.Format(r.GetFloat()), D35.FontBody, Pal.InkTxt, false, TextAnchor.MiddleRight);
+                        else CSCommonUX.Draw.TextFit(vr, r.Format(r.GetFloat()), valueFont, Look.BarInk, true, TextAnchor.MiddleCenter);
                     }
                     break;
                 }
@@ -521,7 +561,12 @@ namespace CSCommonUX
                     float vw = ButtonValueWidth(r);
                     if (vw > 0f && CSCommonUX.Draw.Repaint)
                         CSCommonUX.Draw.TextFit(new Rect(rx, cy - 12f, vw - ButtonValueGap, 24f), ButtonValue(r), ButtonValueFont, Pal.Sub, false, TextAnchor.MiddleRight);
-                    CSCommonUX.Button.In(new Rect(rx + vw, Mathf.Round(cy - 20f), rw - vw, 40f), null, r.Text, null, tone, null, enabled,
+                    if (flat)
+                    {
+                        var br = new Rect(rx + vw, Mathf.Round(cy - D35.BtnSmallH * 0.5f), rw - vw, D35.BtnSmallH);
+                        if (Button35.Paint(br, r.Text, tone == Tone.Danger ? Tone35.Danger : tone == Tone.Primary ? Tone35.Primary : Tone35.Secondary, Accent, OnAccent, null, enabled)) Safe(r.Act, r.Text);
+                    }
+                    else CSCommonUX.Button.In(new Rect(rx + vw, Mathf.Round(cy - 20f), rw - vw, 40f), null, r.Text, null, tone, null, enabled,
                         () => Safe(r.Act, r.Text));
                     break;
                 }

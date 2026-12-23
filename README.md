@@ -3,14 +3,14 @@
 
 <div align="center">
 
-# 🎨 CSCommon UX 3.8.9
+# 🎨 CSCommon UX 3.8.10
 
 ### 시티즈: 스카이라인 모드 공용 UI · 디자인 정본
 
 **모드 9개가 같은 모양 · 같은 치수로 그려지게 합니다.**<br>
 색 · 치수 토큰과 버튼 · 입력 칸 · 모달 · 툴바 부품을 한곳에 두고, 모드는 git 서브모듈로 가져다 씁니다.
 
-![UX](https://img.shields.io/badge/UX-3.8.9-2ED4BF?style=for-the-badge)
+![UX](https://img.shields.io/badge/UX-3.8.10-2ED4BF?style=for-the-badge)
 ![License](https://img.shields.io/badge/라이선스-수정·배포%20금지-C62828?style=for-the-badge)
 ![Mods](https://img.shields.io/badge/사용%20모드-9개-5CC8FF?style=for-the-badge)
 
@@ -168,6 +168,14 @@
 ## 📝 변경 내역
 
 <details open>
+<summary><b>UX 3.8.10 변경 (2026-12-23)</b></summary>
+
+- **수정:** 게임 설정 패널에 탭이 많으면 탭 줄이 패널 밖으로 나가던 문제. `Tabs.At` 의 `maxW` 를 넘으면 여백은 그대로 두고 탭 줄을 끌거나 휠로 옆으로 밀어서 봄. 고른 탭은 저절로 보이는 자리로 옴. 폭이 남는 모드는 그대로.
+- **추가:** `CSCommonOptionsPanel.Flat35` 를 켜면 게임 설정 패널이 3.5 창 설정 화면 꼴(카드 없음 · 큰 제목 · 줄 64 · 3.5 부품)로 나옴. 기본은 꺼짐이라 다른 모드는 그대로 — 지금은 FIA 모드만 씀.
+
+</details>
+
+<details>
 <summary><b>UX 3.8.9 변경 (2026-12-23)</b></summary>
 
 - **추가:** 카드 없는 판. `Surface.Flat` 을 켜 둔 동안 카드 · 히어로 · 빈 자리 · 안쪽 칸 · KPI 칸이 면과 테두리 없이 묶음 사이 선(`Pal.DividerFlat`)만 긋고 제목은 20 굵게 나옴. 기본은 꺼짐이라 다른 모드는 그대로 — 지금은 FIA 모드 창만 씀.

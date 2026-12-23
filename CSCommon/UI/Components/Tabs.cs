@@ -23,8 +23,8 @@ namespace CSCommonUX
             return string.IsNullOrEmpty(icon) ? padX * 2f + w : PadL + Icon + IconGap + w + PadR;
         }
 
-        /// <summary>줄 가운데 cy · 왼쪽 x 에 묶음 탭(draw = false 면 재기만). badgeColors[i] = 수 알약 색(없으면 주황). 그린 폭을 돌려줌.</summary>
-        public static float At(float x, float cy, string[] icons, string[] labels, int cur, string[] badges, Color[] badgeColors, string[] tips, bool draw, Action<int> pick)
+        /// <summary>줄 가운데 cy · 왼쪽 x 에 묶음 탭(draw = false 면 재기만). badgeColors[i] = 수 알약 색(없으면 주황). maxW > 0 이면 그 폭을 넘을 때 줄을 옆으로 밀어서 봄(끌기 · 휠, 고른 칸은 저절로 보이게). 그린 폭을 돌려줌.</summary>
+        public static float At(float x, float cy, string[] icons, string[] labels, int cur, string[] badges, Color[] badgeColors, string[] tips, bool draw, Action<int> pick, float maxW = 0f)
         {
             int n = labels.Length;
             var widths = new float[n];
@@ -34,21 +34,114 @@ namespace CSCommonUX
                 widths[i] = CellWidth(icons != null ? icons[i] : null, labels[i], badges != null ? badges[i] : null);
                 total += widths[i];
             }
+            bool swipe = maxW > 0f && total > maxW;
+            float rowW = total - Pad * 2f;
+            if (swipe) total = maxW;
             if (!draw || n == 0) return total;
             float fh = H + Pad * 2f;
             var frame = new Rect(x, Mathf.Round(cy - fh * 0.5f), total, fh);
             if (Draw.Repaint) Draw.Round(frame, Look.Pill, fh * 0.5f);
             int skey = CSCommonAnim.Key(labels[0], labels[n - 1]) ^ n * 7919 ^ 0x7a3c1e5d;
-            float ix = frame.x + Pad;
+            var view = new Rect(frame.x + SwipeInset, frame.y + Pad, frame.width - SwipeInset * 2f, H);
+            float ix = frame.x + Pad, iy = frame.y + Pad, shown = 0f;
+            if (swipe)
+            {
+                float left = 0f;
+                for (int i = 0; i < cur && i < n; i++) left += widths[i] + Gap;
+                shown = Swipe(frame, view.width, rowW, skey, cur, left, cur >= 0 && cur < n ? widths[cur] : 0f);
+                Draw.BeginClip(view, new Vector2(shown, 0f));
+                ix = iy = 0f;
+            }
             for (int i = 0; i < n; i++)
             {
-                var r = new Rect(ix, frame.y + Pad, widths[i], H);
+                var r = new Rect(ix, iy, widths[i], H);
                 Color? bc = badgeColors != null && badgeColors[i] != Pal.Warn ? badgeColors[i] : null;
                 if (Cell(r, skey ^ (i + 1) * 0x2f6b8d3, i == cur, icons != null ? icons[i] : null, labels[i], Font, badges != null ? badges[i] : null, bc, tips != null ? tips[i] : null))
                     pick?.Invoke(i);
                 ix += widths[i] + Gap;
             }
+            if (swipe)
+            {
+                Draw.EndClip();
+                if (shown > 0.5f) Fade(view, true);
+                if (shown < rowW - view.width - 0.5f) Fade(view, false);
+            }
             return total;
+        }
+
+        // ---------------- 넘치는 탭 줄 밀기
+
+        /// <summary>양 끝 둥근 자리만큼 안쪽에서 자름 · 이만큼 끌면 누름이 아니라 밀기 · 고른 칸 옆으로 더 보일 폭 · 끝 흐림 폭.</summary>
+        const float SwipeInset = 12f, DragStart = 5f, Peek = 48f, FadeW = 24f, WheelStep = 24f;
+
+        sealed class SwipeState { public float Scroll; public int Cur = -1; }
+
+        static readonly Dictionary<int, SwipeState> swipes = new();
+        static int dragKey;
+        static float dragX, dragFrom;
+        static bool dragged;
+
+        /// <summary>끌기 · 휠을 받고 지금 밀린 거리를 돌려줌. 칸보다 먼저 불러야 끌기가 칸 누름이 되지 않음.</summary>
+        static float Swipe(Rect frame, float viewW, float rowW, int key, int cur, float left, float w)
+        {
+            if (!swipes.TryGetValue(key, out var s)) swipes[key] = s = new SwipeState();
+            float max = rowW - viewW;
+            int anim = key ^ 0x3d1f9b27;
+            if (s.Cur != cur)
+            {
+                s.Cur = cur;
+                s.Scroll = Reveal(s.Scroll, left, w, viewW, max);
+            }
+            var e = Event.current;
+            if (dragKey == key && e.rawType != EventType.MouseUp && !Input.GetMouseButton(0)) dragKey = 0;
+            if (e.type == EventType.MouseDown && e.button == 0 && Draw.Hover(frame))
+            {
+                dragKey = key;
+                dragX = Draw.Mouse.x;
+                dragFrom = s.Scroll;
+                dragged = false;
+            }
+            else if (dragKey == key && e.type == EventType.MouseDrag)
+            {
+                float d = Draw.Mouse.x - dragX;
+                dragged |= Mathf.Abs(d) > DragStart;
+                if (dragged)
+                {
+                    s.Scroll = Mathf.Clamp(dragFrom - d, 0f, max);
+                    CSCommonAnim.Set(anim, s.Scroll);
+                    e.Use();
+                }
+            }
+            else if (dragKey == key && e.rawType == EventType.MouseUp && e.button == 0)
+            {
+                dragKey = 0;
+                if (dragged) e.Use();
+            }
+            else if (e.type == EventType.ScrollWheel && Draw.Hover(frame))
+            {
+                s.Scroll += (e.delta.y + e.delta.x) * WheelStep;
+                e.Use();
+            }
+            s.Scroll = Mathf.Clamp(s.Scroll, 0f, max);
+            return Mathf.Clamp(CSCommonAnim.Smooth(anim, s.Scroll, 16f), 0f, max);
+        }
+
+        /// <summary>칸(left · w)이 옆 칸 조금(Peek)과 함께 보이도록 고친 밀린 거리(순수). 이미 보이면 그대로.</summary>
+        internal static float Reveal(float scroll, float left, float w, float viewW, float max)
+        {
+            if (left - Peek < scroll) scroll = left - Peek;
+            else if (left + w + Peek > scroll + viewW) scroll = left + w + Peek - viewW;
+            return Mathf.Clamp(scroll, 0f, Mathf.Max(0f, max));
+        }
+
+        /// <summary>더 있는 쪽 끝을 탭 바탕색으로 흐림.</summary>
+        static void Fade(Rect view, bool atLeft)
+        {
+            if (!Draw.Repaint) return;
+            const int steps = 8;
+            const float sw = FadeW / steps;
+            for (int i = 0; i < steps; i++)
+                Draw.Fill(new Rect(atLeft ? view.x + i * sw : view.xMax - (i + 1) * sw, view.y, sw, view.height), Draw.Alpha(Look.Pill, 1f - (i + 0.5f) / steps));
         }
 
         /// <summary>탭 칸 하나(그리기 + 누름): [아이콘 16 · 8 · 이름 · 8 · 수 알약] 을 칸 가운데(좁으면 왼쪽 8 부터 · 이름 줄임). 눌러 떼면 true.</summary>

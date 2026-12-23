@@ -90,6 +90,10 @@ namespace CSCommonUX
             Surface.Flat = wasFlat;
             check(Surface.Raise(Surface.Kind.Card) == Pal.GroundRaised && Surface.Raise(Surface.Kind.Hero) == Pal.GroundCard, "surface raise");
 
+            // 넘치는 탭 줄(보이는 폭 700 · 끝 150): 이미 보이면 그대로 · 오른쪽 칸 · 왼쪽 칸 · 끝에 붙음
+            check(Near(Tabs.Reveal(0f, 100f, 80f, 700f, 150f), 0f) && Near(Tabs.Reveal(0f, 640f, 80f, 700f, 150f), 68f)
+                && Near(Tabs.Reveal(150f, 100f, 80f, 700f, 150f), 52f) && Near(Tabs.Reveal(0f, 770f, 80f, 700f, 150f), 150f), "tabs reveal");
+
             // 창 틀: 몸 = 머리 64 아래 ~ 창 바닥 · 스크롤 안쪽 아래 88 / 서브 148
             var body = WindowFrame35.Body(new Rect(10f, 20f, CSCommonDesign.WindowW, CSCommonDesign.WindowH));
             check(Near(body.y, 84f) && Near(body.yMax, 940f) && Near(body.x, 10f) && Near(body.width, 1180f)
