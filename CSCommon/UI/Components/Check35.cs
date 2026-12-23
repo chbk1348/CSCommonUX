@@ -81,6 +81,13 @@ namespace CSCommonUX
             check(consts == 74 && seen.Count == 74, "icons 74 unique");
             check(Near(EmptyState.Height(false, false), 72f) && Near(EmptyState.Height(true, true), 152f), "empty height");
             check(Near(Surface.Height(Surface.Kind.Card, 100f, true, true), 240f) && Near(Surface.Inset(new Rect(0f, 0f, 560f, 300f), Surface.Kind.Modal).height, 300f), "surface height");
+            // 카드 없는 판: 히어로 좌우만 카드와 같은 20, 높이는 그대로 · 모달은 그대로
+            bool wasFlat = Surface.Flat;
+            float heroH = Surface.Height(Surface.Kind.Hero, 100f);
+            Surface.Flat = true;
+            check(Near(Surface.Inset(new Rect(0f, 0f, 560f, 300f), Surface.Kind.Hero).x, CSCommonDesign35.CardPad) && Near(Surface.Height(Surface.Kind.Hero, 100f), heroH)
+                && Near(Surface.Inset(new Rect(0f, 0f, 560f, 300f), Surface.Kind.Modal).x, CSCommonDesign35.ModalPad), "surface flat");
+            Surface.Flat = wasFlat;
             check(Surface.Raise(Surface.Kind.Card) == Pal.GroundRaised && Surface.Raise(Surface.Kind.Hero) == Pal.GroundCard, "surface raise");
 
             // 창 틀: 몸 = 머리 64 아래 ~ 창 바닥 · 스크롤 안쪽 아래 88 / 서브 148

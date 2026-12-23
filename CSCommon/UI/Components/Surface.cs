@@ -16,6 +16,14 @@ namespace CSCommonUX
         /// </summary>
         public enum Kind { Card, Hero, Inner, Slot, Modal, Ground }
 
+        /// <summary>
+        /// 카드 없는 판(3.8.9, 기본 꺼짐): 켜 둔 동안 카드 · 히어로 · 빈 자리 · 안쪽 칸이 면과 테두리를 그리지 않고, 묶음 사이 가운데에 선(DividerFlat)만 긋고, 제목은 20 굵게.
+        /// 창 몸을 그리는 쪽이 켜고 끝나면 끔. 몸 왼쪽 위가 (0, 0) 인 좌표여야 함 — 맨 윗줄과 맨 왼쪽 묶음에는 선을 긋지 않음. 모달과 그 안쪽 칸은 그대로.
+        /// </summary>
+        public static bool Flat;
+
+        static bool IsFlat(Kind kind, Kind on) => Flat && kind != Kind.Modal && !(kind == Kind.Inner && on == Kind.Modal);
+
         /// <summary>판 모서리: 카드 · 히어로 · 빈 자리 16, 안쪽 칸 8, 모달 20, 바탕 0.</summary>
         public static float Radius(Kind kind) => kind switch
         {
@@ -37,6 +45,7 @@ namespace CSCommonUX
                 case Kind.Ground: px = py = 0f; break;
                 default: px = py = D35.CardPad; break;
             }
+            if (Flat && kind == Kind.Hero) px = D35.CardPad; // 면이 없으니 제목 줄을 카드와 맞춤
             return new Rect(r.x + px, r.y + py, Mathf.Max(0f, r.width - px * 2f), Mathf.Max(0f, r.height - py * 2f));
         }
 
@@ -57,11 +66,28 @@ namespace CSCommonUX
         {
             if (Draw.Repaint && kind != Kind.Ground)
             {
-                float rad = Radius(kind);
-                Draw.Round(r, Face(kind, on), rad);
-                if (kind is Kind.Card or Kind.Slot or Kind.Modal) Draw.RoundOutline(r, Pal.Hairline, rad, 1f);
+                if (IsFlat(kind, on))
+                {
+                    if (kind != Kind.Inner) Dividers(r);
+                }
+                else
+                {
+                    float rad = Radius(kind);
+                    Draw.Round(r, Face(kind, on), rad);
+                    if (kind is Kind.Card or Kind.Slot or Kind.Modal) Draw.RoundOutline(r, Pal.Hairline, rad, 1f);
+                }
             }
-            return Inset(r, kind);
+            var c = Inset(r, kind);
+            if (kind == Kind.Inner && IsFlat(kind, on)) c.xMin = r.x; // 글을 제목과 같은 세로줄에
+            return c;
+        }
+
+        /// <summary>카드 없는 판의 묶음 선: 위(맨 윗줄 빼고) · 왼쪽(맨 왼쪽 빼고), 묶음 사이 16 의 가운데.</summary>
+        static void Dividers(Rect r)
+        {
+            const float half = D35.GroupGap * 0.5f, pad = D35.CardPad;
+            if (r.y > 1f) Draw.Fill(new Rect(r.x + pad, r.y - half, r.width - pad * 2f, 1f), Pal.DividerFlat);
+            if (r.x > 1f) Draw.Fill(new Rect(r.x - half, r.y + pad, 1f, r.height - pad * 2f), Pal.DividerFlat);
         }
 
         /// <summary>머리 높이: 카드 · 히어로 · 빈 자리 · 바탕 32, 안쪽 칸 16(라벨), 모달 56.</summary>
@@ -97,7 +123,7 @@ namespace CSCommonUX
                 {
                     case Kind.Inner: Draw.Text(titleRow, title, D35.FontCaption, titleInk ?? Pal.InkDim); break;
                     case Kind.Modal: Draw.Text(titleRow, title, D35.FontHeading, titleInk ?? Pal.InkTxt); break;
-                    default: Draw.Text(titleRow, title, D35.FontTitle, titleInk ?? (kind == Kind.Slot ? Pal.InkSub : Pal.InkTxt)); break;
+                    default: Draw.Text(titleRow, title, Flat ? D35.FontHeading : D35.FontTitle, titleInk ?? (kind == Kind.Slot ? Pal.InkSub : Pal.InkTxt), Flat); break;
                 }
                 if (metaW > 0f) Draw.Num(row, meta, D35.FontCaption, Pal.InkDim, TextAnchor.MiddleRight);
             }

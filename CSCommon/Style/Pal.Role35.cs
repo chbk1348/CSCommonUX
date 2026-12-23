@@ -29,6 +29,8 @@ namespace CSCommonUX
         // ---- 선
         /// <summary>카드 · 모달 · 창 · 보조 버튼 테두리 1px, 묶음 사이 구분선 1px(#ECEEF2 8%).</summary>
         public static readonly Color Hairline = new(236f / 255f, 238f / 255f, 242f / 255f, 0.08f);
+        /// <summary>카드 없는 판(Surface.Flat)의 묶음 사이 선 1px(#ECEEF2 18%).</summary>
+        public static readonly Color DividerFlat = new(236f / 255f, 238f / 255f, 242f / 255f, 0.18f);
         /// <summary>켜짐 · 고른 칸 위쪽 1px 밝은 선(Hairline 과 같은 값).</summary>
         public static readonly Color SelectedTopLine = new(236f / 255f, 238f / 255f, 242f / 255f, 0.08f);
 

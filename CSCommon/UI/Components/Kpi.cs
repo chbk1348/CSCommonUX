@@ -29,7 +29,8 @@ namespace CSCommonUX
         {
             if (Draw.Repaint)
             {
-                Draw.Box(r, Pal.GroundCard, Pal.Hairline, D35.KpiRadius);
+                if (Surface.Flat) Surface.Frame(r, Surface.Kind.Card);
+                else Draw.Box(r, Pal.GroundCard, Pal.Hairline, D35.KpiRadius);
                 float x = r.x + D35.KpiPadX, w = r.width - D35.KpiPadX * 2f, y = r.y + D35.KpiPadY;
                 Draw.Text(new Rect(x, y, w, D35.LineCaption), label, D35.FontCaption, Pal.InkDim);
                 y += D35.LineCaption + D35.KpiGap;
