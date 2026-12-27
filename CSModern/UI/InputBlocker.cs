@@ -22,6 +22,8 @@ namespace CSModernUX
         static readonly List<Rect> logicals = new(); // 패널마다 이번 프레임 논리 영역(At 용)
         static int used;
         static string owner = NoOwner;
+        static readonly System.Reflection.FieldInfo hoveredField =
+            typeof(UIInput).GetField("m_HoveredComponent", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
 
         // ---- 허브 공유 표: AppDomain 데이터(어셈블리마다 CSModernUX 형식이 따로라 BCL · UnityEngine · 게임 형식만 담음)
         // [0] 주인 → 이번 프레임 논리 칸 · [1] 주인 그린 순서(뒤일수록 위) · [2] 허브 패널 · [3] 허브 패널 칸
@@ -136,6 +138,17 @@ namespace CSModernUX
             for (int i = 0; i < count; i++)
                 if (areas[i].Contains(point)) return true;
             return false;
+        }
+
+        /// <summary>
+        /// 게임 UI를 숨긴 동안 매 프레임(Update): 안 보이는 게임 UI가 마우스를 받지 않게 하고, 호버는 우리 창 위일 때만 막는 패널로 정함.
+        /// UIInput.enabled 만 끄면 부족함 — FPS Booster 가 enabled 를 보지 않고 UIInput 을 돌려 숨은 아래 메뉴가 지도 클릭을 막고 눌리기까지 함.
+        /// </summary>
+        public static void TakeMouse()
+        {
+            UIInput.MouseUsed();
+            var over = At(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y) / Draw.S);
+            if (UIInput.hoveredComponent != over) hoveredField?.SetValue(null, over);
         }
 
         /// <summary>논리 좌표 점 위에 깐 패널(없으면 null) — 게임 UI를 숨겨 UIInput이 꺼진 동안 호버를 직접 정할 때. 공유 중이면 허브 패널(내 칸 안일 때만).</summary>

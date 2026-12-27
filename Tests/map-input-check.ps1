@@ -7,6 +7,9 @@ $src = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '../CSModern/UI/InputBloc
 $start = $src.IndexOf('public static bool BlocksMap(')
 $end = $src.IndexOf('        ///', $start)
 $methods = $src.Substring($start, $end - $start)
+$i = $src.IndexOf('public static void TakeMouse(')
+# PowerShell 5 compiles C# 5, which has no ?. operator.
+$take = $src.Substring($i, $src.IndexOf('        ///', $i) - $i).Replace('?.', '.')
 Add-Type -ReferencedAssemblies $unity -TypeDefinition @"
 using System;
 using System.Collections.Generic;
@@ -29,8 +32,28 @@ public class MapInputChecks {
     static Dictionary<string,List<Rect>> rects = new Dictionary<string,List<Rect>>();
     static bool Shared() { return shared; }
     $methods
+    $take
+    class UIComponent { }
+    // FPS Booster runs UIInput every frame without checking enabled.
+    class UIInput {
+        static UIComponent m_HoveredComponent;
+        static bool used;
+        public static int clicks;
+        public static UIComponent hoveredComponent { get { return m_HoveredComponent; } }
+        public static void MouseUsed() { used = true; }
+        public static void Update() { if (used) { used = false; return; } m_HoveredComponent = new UIComponent(); clicks++; }
+    }
+    static System.Reflection.FieldInfo hoveredField = typeof(UIInput).GetField("m_HoveredComponent", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+    static UIComponent panel;
+    static UIComponent At(Vector2 p) { return panel; }
     static void Check(bool ok, string label) { if (!ok) throw new Exception(label); }
     public static void Run() {
+        UIInput.Update();
+        Check(UIInput.clicks == 1 && UIInput.hoveredComponent != null, "hidden toolbar takes the mouse without TakeMouse");
+        Screen.height = 1080; Draw.S = 1f;
+        for (int f = 0; f < 5; f++) { panel = f == 3 ? new UIComponent() : null; TakeMouse(); UIInput.Update(); Check(UIInput.hoveredComponent == panel, "hover follows mod panels only"); }
+        Check(UIInput.clicks == 1, "hidden toolbar was clicked");
+        UIInput.Update(); Check(UIInput.clicks == 2, "game UI input returns after closing");
         foreach (int h in new int[] { 720, 1080, 1440, 2160 }) {
             Screen.height = h; Screen.width = h * 16 / 9; Draw.S = h / 1080f;
             shared = false; view.enabled = false;
