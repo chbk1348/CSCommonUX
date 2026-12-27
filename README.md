@@ -7,12 +7,12 @@
 
 ### 시티즈: 스카이라인 모드 공용 UI · 디자인 정본
 
-**모드 10개가 같은 모양 · 같은 치수로 그려지게 합니다.**<br>
+**모드 8개가 같은 모양 · 같은 치수로 그려지게 합니다.**<br>
 색 · 치수 토큰과 버튼 · 입력 칸 · 모달 · 툴바 부품을 한곳에 두고, 모드는 git 서브모듈로 가져다 씁니다.
 
 ![UX](https://img.shields.io/badge/UX-4.1.1-2ED4BF?style=for-the-badge)
 ![License](https://img.shields.io/badge/라이선스-수정·배포%20금지-C62828?style=for-the-badge)
-![Mods](https://img.shields.io/badge/사용%20모드-10개-5CC8FF?style=for-the-badge)
+![Mods](https://img.shields.io/badge/사용%20모드-8개-5CC8FF?style=for-the-badge)
 
 ![Cities: Skylines](https://img.shields.io/badge/Cities%3A%20Skylines-1.21-1F6FEB?style=flat-square)
 ![.NET Framework 3.5](https://img.shields.io/badge/.NET%20Framework-3.5-512BD4?style=flat-square&logo=dotnet&logoColor=white)
@@ -58,9 +58,9 @@
 
 ## 🧩 사용하는 모드
 
-모드 10개가 씁니다. 모두 개인 사용 / 비공개입니다.
+모드 8개가 씁니다. 모두 개인 사용 / 비공개입니다.
 
-FIA 월드 모터스포츠 챔피언십 · 올림픽 · 거버넌스 · 대중교통 · 주차장 그리기 · 지구 그리기 · 환경음 조절기 · 모드 허브
+FIA 월드 모터스포츠 챔피언십 · 올림픽 · 거버넌스 · 대중교통 · 주차장 그리기 · 지구 그리기 · City Sound Extension · 모드 허브
 
 ---
 
