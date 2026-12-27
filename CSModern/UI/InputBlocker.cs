@@ -110,6 +110,34 @@ namespace CSModernUX
             if (shown || Time.frameCount % 30 == 0) p.BringToFront();
         }
 
+        /// <summary>게임 UI가 숨겨지면 이전 프레임의 호버 대신 실제 모드 창 영역만 검사한다.</summary>
+        public static bool BlocksMap(bool insideUI)
+        {
+            if (!Cursor.visible || UIView.HasModalInput()) return true;
+            var view = UIView.GetAView();
+            var camera = view != null ? view.uiCamera : null;
+            if (camera == null || camera.enabled) return insideUI;
+
+            Vector2 p = Input.mousePosition;
+            if (p.x < 0f || p.y < 0f || p.x >= Screen.width || p.y >= Screen.height) return true;
+            var m = new Vector2(p.x, Screen.height - p.y) / Draw.S;
+            if (Shared())
+            {
+                // UIInput이 꺼진 동안에도 다른 모드의 열린 창과 허브 버튼은 보호한다.
+                foreach (var list in rects.Values)
+                    if (ContainsPoint(list, list.Count, m)) return true;
+                return false;
+            }
+            return ContainsPoint(logicals, used, m);
+        }
+
+        static bool ContainsPoint(List<Rect> areas, int count, Vector2 point)
+        {
+            for (int i = 0; i < count; i++)
+                if (areas[i].Contains(point)) return true;
+            return false;
+        }
+
         /// <summary>논리 좌표 점 위에 깐 패널(없으면 null) — 게임 UI를 숨겨 UIInput이 꺼진 동안 호버를 직접 정할 때. 공유 중이면 허브 패널(내 칸 안일 때만).</summary>
         public static UIComponent At(Vector2 logical)
         {
