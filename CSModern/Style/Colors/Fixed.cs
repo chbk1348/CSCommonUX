@@ -82,18 +82,42 @@ namespace CSModernUX
             if (code == "OZ" || code == "7C" || code == "GK" || code == "HD" || code == "5J") fg = MapTagInk;
             return bg;
         }
-        /// <summary>선택 · 끄는 중 · 깜빡임(예약 — 다른 마커에 쓰지 않음).</summary>
-        public static readonly Color MapSelect = Draw.Hex("#FFD166");
         /// <summary>철거 · 실패 · 보행로 미연결(예약).</summary>
-        public static readonly Color MapDanger = Draw.Hex("#FF4D4F");
+        public static readonly Color MapDanger = Draw.Hex("#E5343A");
         /// <summary>연결됨 · 추천 · 마샬 초록 깃발.</summary>
         public static readonly Color MapOk = Draw.Hex("#22C55E");
         /// <summary>라인 그리기: 지금 누를 수 있는 다음 노드.</summary>
-        public static readonly Color MapNext = Draw.Hex("#3BA7FF");
-        /// <summary>손잡이 · 마지막 노드 · 커서.</summary>
+        public static readonly Color MapNext = Draw.Hex("#FFFFFF");
+        /// <summary>라인 · 구역 외곽선 · 고른 것(그리는 중 · 고름 · 완성, MapStroke). 모드마다 다른 색이며 CSModernTheme.Use 가 MapTheme 으로 채움. 상태는 색이 아니라 굵기 · 손잡이로 나누고 지우기 · 놓을 수 없음만 MapBad. MapOn* = 그 색 판 위 글.</summary>
+        public static Color MapArea = Draw.Hex("#008578"), MapOnArea = Draw.Hex("#FFFFFF"), MapBad = Draw.Hex("#E5343A"), MapOnBad = Draw.Hex("#FFFFFF");
+        /// <summary>고른 것 · 끄는 중 = 모드 선 색.</summary>
+        public static Color MapSelect => MapArea;
+
+        /// <summary>모드 선 색: F1 빨강(문제는 구별되게 주황) · 대중교통 파랑 · 지구 보라 · 올림픽 금색 · 나머지 청록. 라이트 · 다크 같음(게임 화면 위).</summary>
+        internal static void MapTheme(CSModernPalette palette)
+        {
+            MapArea = Draw.Hex(palette switch
+            {
+                CSModernPalette.F1Red => "#E10600",
+                CSModernPalette.Sky => "#0B57D0",
+                CSModernPalette.Violet => "#7B4FD1",
+                CSModernPalette.Gold => "#9A6A00",
+                _ => "#008578",
+            });
+            bool red = palette == CSModernPalette.F1Red;
+            MapBad = Draw.Hex(red ? "#F59E0B" : "#E5343A");
+            MapOnBad = red ? MapTagInk : MapTag;
+        }
+        /// <summary>선 · 점에 두르는 흰 테두리 · 다음 자리 점의 옅은 테두리.</summary>
+        public static readonly Color MapEdge = Draw.Hex("#FFFFFF"), MapSpotEdge = new(20f / 255f, 24f / 255f, 31f / 255f, 0.35f);
+        /// <summary>성화 봉송 버스 카드 칩.</summary>
+        public static readonly Color MapTorch = Draw.Hex("#C9360B");
+        /// <summary>그리는 구역에 깔릴 바닥을 미리 알리는 빗금: 그래블 · 아스팔트.</summary>
+        public static readonly Color MapHatchGravel = Draw.Hex("#F0D9A8"), MapHatchAsphalt = Draw.Hex("#C7CCD1");
+        /// <summary>손잡이(흰 면 + 모드 색 테두리).</summary>
         public static readonly Color MapHandle = Draw.Hex("#FFFFFF");
-        /// <summary>시민 경주 지도: 고른 경로 테두리 (MapSelect 와 같은 금색 — 따로 이름만 둠).</summary>
-        public static readonly Color MapRouteSelect = Draw.Hex("#FFD166");
+        /// <summary>시민 경주 지도: 고른 경로.</summary>
+        public static Color MapRouteSelect => MapArea;
         /// <summary>시민 경주 지도: 결승 표식 · 이름표 (MapHandle 과 같은 흰색).</summary>
         public static readonly Color MapRouteFinish = Draw.Hex("#FFFFFF");
         /// <summary>중계 카메라(피트 청록과 구분).</summary>
@@ -102,13 +126,13 @@ namespace CSModernUX
         public static readonly Color MapNode = Draw.Hex("#C8D1E0");
         /// <summary>피트 노드.</summary>
         public static readonly Color MapPit = Draw.Hex("#2DD4BF");
-        /// <summary>제동판 150 · 100(50 은 MapDanger) — 선택 금색과 겹치지 않게 흰 · 회색.</summary>
-        public static readonly Color MapBrake150 = Draw.Hex("#F1F3F5");
-        public static readonly Color MapBrake100 = Draw.Hex("#ADB5BD");
+        /// <summary>제동판 150 · 100(50 은 MapDanger). 글 · 테두리는 흰색.</summary>
+        public static readonly Color MapBrake150 = Draw.Hex("#2E7D4F");
+        public static readonly Color MapBrake100 = Draw.Hex("#D98A1F");
         /// <summary>지도 도로: 레이스 도로 · 피트 도로 · 다른 도로(라인 도구 밑그림).</summary>
         public static readonly Color MapRoadRace = Draw.Hex("#6B7480"), MapRoadPit = Draw.Hex("#2B6E66"), MapRoadOther = Draw.Hex("#56606B");
-        /// <summary>끊긴 라인 조각(지도 빨강).</summary>
-        public static readonly Color MapBroken = Draw.Hex("#FF3B30");
+        /// <summary>끊긴 라인 조각.</summary>
+        public static Color MapBroken => MapBad;
         /// <summary>디자인 에디터 지도 뱃지: 바닐라 가드레일 · 마샬 깃발(SC 주황 · 노랑 · 빨강) · 아스팔트 런오프 · X-MODE · 관중 구역(초록 · 주황) · 팬 센터.</summary>
         public static readonly Color MapArmco = Draw.Hex("#8D99AE"), MapMarshalSc = Draw.Hex("#F4A261"), MapMarshalYellow = Draw.Hex("#FACC15"), MapMarshalRed = Draw.Hex("#EF476F");
         public static readonly Color MapAsphalt = Draw.Hex("#118AB2"), MapXMode = Draw.Hex("#39FF14"), MapFanGreen = Draw.Hex("#7BD389"), MapFanCenter = Draw.Hex("#00D4AA");

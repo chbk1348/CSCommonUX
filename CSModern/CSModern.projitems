@@ -55,6 +55,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)UI\CSModernOptionsPanel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)UI\CSModernToolbar.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)UI\InputBlocker.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UI\Map\MapStroke.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UI\Map\Marks.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UI\Map\MapLabel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)UI\Components\Badge.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)UI\Components\Bars.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)UI\Components\Button.cs" />

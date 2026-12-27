@@ -3,14 +3,14 @@
 
 <div align="center">
 
-# 🎨 CSModernUX 4.0.1
+# 🎨 CSModernUX 4.1.0
 
 ### 시티즈: 스카이라인 모드 공용 UI · 디자인 정본
 
 **모드 10개가 같은 모양 · 같은 치수로 그려지게 합니다.**<br>
 색 · 치수 토큰과 버튼 · 입력 칸 · 모달 · 툴바 부품을 한곳에 두고, 모드는 git 서브모듈로 가져다 씁니다.
 
-![UX](https://img.shields.io/badge/UX-4.0.1-2ED4BF?style=for-the-badge)
+![UX](https://img.shields.io/badge/UX-4.1.0-2ED4BF?style=for-the-badge)
 ![License](https://img.shields.io/badge/라이선스-수정·배포%20금지-C62828?style=for-the-badge)
 ![Mods](https://img.shields.io/badge/사용%20모드-10개-5CC8FF?style=for-the-badge)
 
@@ -60,7 +60,7 @@
 
 모드 10개가 씁니다. 모두 개인 사용 / 비공개입니다.
 
-FIA 월드 모터스포츠 챔피언십 · 올림픽 · 거버넌스 · 대중교통 · 주차장 그리기 · 지구 그리기 · Block Maker · 환경음 조절기 · 모드 허브
+FIA 월드 모터스포츠 챔피언십 · 올림픽 · 거버넌스 · 대중교통 · 주차장 그리기 · 지구 그리기 · 환경음 조절기 · 모드 허브
 
 ---
 
@@ -93,6 +93,8 @@ FIA 월드 모터스포츠 챔피언십 · 올림픽 · 거버넌스 · 대중�
 | 툴바 | `Toolbar` · `SubToolBar` · `PillBar` · `DockBarPanel` · `CSModernToolbar` |
 | 표지 · 방송 | `RoadSign` · `RunwaySign` · `Scoreboard` · `TrainTag` · `TyreBadge` · `Podium` · `MapPin` |
 
+| 지도 | `MapStroke` · `Marks` · `MapLabel` |
+
 부품을 고치면 `UxCheck.SelfCheck` 를 부르는 모드의 자체 검사도 함께 돌립니다.
 
 ### 🧭 하단 툴바 · 서브 툴바 · 독 (`CSModernUX.Toolbar` · `SubToolBar` · `Dockbar` · `SubDockBar`)
@@ -104,6 +106,15 @@ FIA 월드 모터스포츠 챔피언십 · 올림픽 · 거버넌스 · 대중�
 - `CSModernToolbar.Dockbar` — 지도 도구 독. 위에서 아래로 [도구 알약 + 오른쪽 12 FAB 줄(설정 막대 `PillBar.IconGroup` · 되돌리기 파랑 · 취소 빨강 · 확정 = 모드 파스텔 · 모드 나가기 = 판 면 + 빨강 아이콘, 맨 오른쪽)] → 12 → `SubDockBar` 옵션 막대(높이 48 · 칩 32 · 반지름 24 · 칩 사이 4, 이름 글 `PillBar.SubText` · 구분선 `SubSep`) → 12 → 안내 알약(높이 34 · 반지름 17 · 좌우 16 · 굵은 머리 + 6 + 설명, 문구의 첫 세 칸 띄움 앞이 머리). 옵션 막대는 메인 뒤에서 **아래로**(위 가운데 기준 · 숨으면 위로 68) 뜯어져 나오고, 옵션이 있는 도구끼리 바꾸면 접히지 않고 폭만 바뀝니다. 옵션 막대가 없으면 안내 알약이 메인 아래 12 로 올라옵니다. `top` 을 주면 그 높이에 붙고(주차장 · 지구 그리기), 안 주면 화면 아래에 붙어 옵션 · 안내 자리를 메인 아래에 비워 둡니다(F1 서킷 에디터 · 플레이스메이커).
 
 파스텔 값은 `CSModernTheme.Use(light, palette)` 가 청록(정치 · 주차장) · F1 빨강 · 하늘 · 보라(지구 그리기) · 금색(올림픽) 팔레트에 맞춰 채웁니다.
+
+### 🗺️ 지도 선 · 구역 (`CSModernUX.MapStroke` · `Marks` · `MapLabel`)
+
+지도에 선이나 구역을 그리는 모드는 모두 이 부품만 씁니다(파일 `UI/Map/`). 색은 `Pal.MapArea`(모드 색) · `Pal.MapBad`(지우기 · 놓을 수 없음)이고 `CSModernTheme.Use` 가 채우므로 `static readonly` 로 받아 두지 않습니다.
+
+- 직접 지정한 점과 점 사이에는 선만 보입니다. 도로를 따라 채운 중간 점에는 점 · 손잡이를 그리지 않습니다.
+- 선: 그리는 중 · 가리킴 · 고름은 굵기 1, 놓은 것은 `DoneWidth` · `DoneAlpha`, 커서까지 미리보기는 `Dashes`(칸 = 굵기 × 3), 흰 테두리 1.8배. 이어진 조각은 테두리를 모두 깐 다음 본선.
+- 점: 시작 = 흰 원, 마지막 · 커서 = 색 원, 가리킨 자리 = 큰 색 원, 꼭짓점 = `Vertex`, 닫는 자리 = `Close`, 고를 수 있는 자리 = `Spot`.
+- 구역: 그리는 동안 `Hatch` 빗금. 이름표는 `MapLabel`(보통 흰 판 · 고름 모드 색 · 문제 색).
 
 ### 🪟 모달 (`CSModernUX.Modal`)
 
@@ -122,6 +133,16 @@ FIA 월드 모터스포츠 챔피언십 · 올림픽 · 거버넌스 · 대중�
 ## 📝 변경 내역
 
 <details open>
+<summary><b>UX 4.1.0 변경 (2026-12-27)</b></summary>
+
+- **지도 부품 추가:** `MapStroke`(선 · 점선 · 빗금 · 구역 · 건물 · 도로) · `Marks`(점 · 꼭짓점) · `MapLabel`(이름표). 여섯 모드의 지도 그리기를 이 부품으로 모음.
+- **모드 선 색:** `Pal.MapArea` · `MapOnArea` · `MapBad` · `MapOnBad` 를 팔레트에 맞춰 채움. `MapSelect` · `MapRouteSelect` · `MapBroken` 은 이 색을 따름.
+- **색 변경:** 제동판 `MapBrake150` 초록 · `MapBrake100` 주황. **추가:** `MapTorch`.
+- **수정:** `TrainTag` 에 다음 역이나 승객 글이 없으면 빈 구분점이 남던 것.
+
+</details>
+
+<details>
 <summary><b>UX 4.0.1 변경 (2026-12-23)</b></summary>
 
 - **색 추가:** 오륜 공식 색 `Pal.RingBlue` · `RingYellow` · `RingBlack` · `RingGreen` · `RingRed`(테마와 상관없이 고정).

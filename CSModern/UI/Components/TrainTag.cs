@@ -56,7 +56,8 @@ namespace CSModernUX
         static float Line2W(Info t)
         {
             float g = CSModernDesign.TagItemGap, sep = SubW(Sep);
-            return CSModernDesign.PinDot + g + SubW(t.State) + (g + sep + g + SubW(t.Next)) + (g + sep + g + SubW(t.Pax));
+            return CSModernDesign.PinDot + g + SubW(t.State) + More(t.Next) + More(t.Pax);
+            float More(string s) => string.IsNullOrEmpty(s) ? 0f : g + sep + g + SubW(s);
         }
 
         /// <summary>발 점 가운데가 foot(논리 좌표)일 때 카드 칸.</summary>
@@ -184,8 +185,9 @@ namespace CSModernUX
                 cx = x;
                 Draw.Dot(new Vector2(cx + CSModernDesign.PinDot * 0.5f, y2 + CSModernDesign.TagLine2H * 0.5f), CSModernDesign.PinDot * 0.5f, t.Dot);
                 cx += CSModernDesign.PinDot + g;
-                foreach (string part in new[] { t.State, Sep, t.Next, Sep, t.Pax })
+                foreach (string part in new[] { t.State, string.IsNullOrEmpty(t.Next) ? null : Sep, t.Next, string.IsNullOrEmpty(t.Pax) ? null : Sep, t.Pax })
                 {
+                    if (string.IsNullOrEmpty(part)) continue;
                     float pw = SubW(part);
                     Draw.TextFit(new Rect(cx, y2, pw, CSModernDesign.TagLine2H), part, CSModernDesign.TagSubFont, part == Sep ? Pal.TagSep : Pal.MapTagSub);
                     cx += pw + g;

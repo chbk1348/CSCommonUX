@@ -38,8 +38,8 @@ namespace CSModernUX
         public const float WindowW = 1180f, WindowH = 920f;
         public const float FabMargin = 8f;
 
-        /// <summary>지도 마커 화면 크기(px, 줌과 상관없이 같음) S · M · L · 어두운 테두리 두께 · 링 두께.</summary>
-        public const float MarkS = 10f, MarkM = 14f, MarkL = 22f, MarkHalo = 2f, MarkRing = 2.5f;
+        /// <summary>지도 마커 화면 크기(px, 줌과 상관없이 같음) S 10(꼭짓점 · 다음 자리) · M 12(끝 점 · 커서) · 닫기 사각 14 · L 20(가리킨 자리) · 흰 테두리 두께 · 링 두께.</summary>
+        public const float MarkS = 10f, MarkM = 12f, MarkClose = 14f, MarkL = 20f, MarkHalo = 2f, MarkRing = 2f;
         /// <summary>도구를 쓰는 동안 그 도구와 상관없는 시설 표시의 불투명도.</summary>
         public const float MarkDim = 0.35f;
         /// <summary>

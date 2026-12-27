@@ -211,7 +211,7 @@ namespace CSModernUX
                 && CSModernDesign.CastPost.Div1X < CSModernDesign.CastPost.Col2X && CSModernDesign.CastPost.Col2X < CSModernDesign.CastPost.Div2X
                 && CSModernDesign.CastPost.Div2X < CSModernDesign.CastPost.Col3X && CSModernDesign.CastPost.Col3X < CSModernDesign.CastPost.RowW
                 && CSModernDesign.CastPost.SkipTopBand < CSModernDesign.CastPost.SkipTopPlate, "post scene fits board");
-
+            check(MapStroke.Check() == null, "map stroke joints");
         }
     }
 }

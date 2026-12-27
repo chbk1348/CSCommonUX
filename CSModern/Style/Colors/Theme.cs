@@ -28,6 +28,7 @@ namespace CSModernUX
         {
             Light = light;
             Palette = palette;
+            Pal.MapTheme(palette);
             if (light) CSModernLight.Apply(palette, SeparateOk);
             else CSModernDark.Apply(palette, SeparateOk);
         }
