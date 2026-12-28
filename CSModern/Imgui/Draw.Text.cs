@@ -72,6 +72,16 @@ namespace CSModernUX
             }
         }
 
+        /// <summary>찾아 둔 게임 글꼴을 잊고 다음 글에서 다시 찾음 — 도시를 여는 동안 그린 화면이 메인 메뉴 글꼴을 도시 안까지 붙들지 않게.</summary>
+        public static void ForgetFaces()
+        {
+            facesFound = false;
+            faceRegular = faceBold = null;
+            textStyles.Clear();
+            widthCache.Clear();
+            heightCache.Clear();
+        }
+
         // 진단(3.2): IMGUI 가 쓰는 글꼴 텍스처가 다시 지어진 횟수. 게임 UI 와 같은 글꼴이라 다시 지으면 그 글꼴 쓰는 게임 UI 글 칸이 전부 다시 그려짐.
         // 글자 요청(Draw · CalcSize) 안에서 바로 불리므로 content.text · lastPx = 그때 요청한 글 · 크기(게임 UI 가 지은 것이면 직전 IMGUI 요청).
         // 고리는 Begin 이 걸고(StartFontDiag), 이 DLL 의 Begin 이 300틀 넘게 없으면 처리기가 스스로 뗌 — 모드 진입이 CSModernMod 가 아니어도(정치 · 앰비언트)
