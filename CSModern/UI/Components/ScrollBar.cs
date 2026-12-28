@@ -92,6 +92,7 @@ namespace CSModernUX
             check(Near(ThumbH(track, 10f, 100000f), MinH) && Near(ThumbH(track, 500f, 400f), track), "scrollbar thumb min/max");
             check(Near(ToScroll(ToThumb(600f, max, track, th), max, track, th), 600f), "scrollbar round trip");
             check(Near(ToThumb(0f, max, track, th), 0f) && Near(ToThumb(max, max, track, th), track - th), "scrollbar ends");
+            ScrollArea.SelfCheck(check);
             check(Near(ToScroll(-50f, max, track, th), 0f) && Near(ToScroll(track + 50f, max, track, th), max), "scrollbar clamp");
         }
     }

@@ -182,7 +182,8 @@ namespace CSModernUX
         }
 
         /// <summary>잘라 그리기 시작. 안쪽 좌표는 r 왼쪽 위 기준, scroll만큼 밀림.</summary>
-        public static void BeginClip(Rect r, Vector2 scroll)
+        /// <param name="key">애니 열쇠에 더할 자리 — 자른 칸이 스크롤을 따라 움직이면(ScrollArea.Pin) 움직이지 않는 값을 줌. 없으면 r 자리.</param>
+        public static void BeginClip(Rect r, Vector2 scroll, Vector2? key = null)
         {
             GUI.BeginGroup(ToScreen(r));
             // 그리기 거름 칸(그룹 안 좌표, Shift 반영) = 바깥 거름 칸 ∩ 그룹 칸
@@ -192,7 +193,7 @@ namespace CSModernUX
             view = new Rect(vx0 - gx, vy0 - gy, Mathf.Max(0f, Mathf.Min(view.xMax, gx + r.width) - vx0), Mathf.Max(0f, Mathf.Min(view.yMax, gy + r.height) - vy0));
             roots.Push(root);
             // 맨 바깥 영역(창 몸통 — 창을 끌면 움직임)은 빼고 안쪽 영역 자리만 더함: 끄는 동안 열쇠가 바뀌어 애니 칸이 쌓이지 않게
-            if (clipBases.Count > 0) clipBase += r.position;
+            if (clipBases.Count > 0) clipBase += key ?? r.position;
             clipBases.Push(clipBase);
             root += r.position + offset;
             offsets.Push(offset);

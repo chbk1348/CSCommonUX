@@ -135,6 +135,7 @@ FIA 월드 모터스포츠 챔피언십 · 올림픽 · 거버넌스 · 대중�
 <details open>
 <summary><b>UX 4.1.1 변경 (2026-12-27)</b></summary>
 
+- **추가:** `ScrollArea.Pin` — 스크롤하는 몸통 안 사이드 패널을 제자리에 고정. 화면보다 길면 그 칸만 따로 스크롤. 몸통 휠을 직접 다루는 창은 `ScrollArea.OverPin` 이 참이면 휠을 받지 않을 것.
 - **추가:** `InputBlocker.BlocksMap`(게임 UI를 숨긴 동안 지도 클릭을 막을 자리) · `InputBlocker.TakeMouse`(숨긴 동안 매 프레임 부름).
 - **수정:** FPS Booster가 꺼진 `UIInput` 을 계속 돌려, 숨은 게임 메뉴가 지도 클릭을 막고 눌리던 것.
 
