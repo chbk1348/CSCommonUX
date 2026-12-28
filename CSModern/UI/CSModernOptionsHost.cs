@@ -43,7 +43,8 @@ namespace CSModernUX
             parent = next;
             if (gameOptions == null)
             {
-                Hook();
+                // 첫 화면 전에는 없는 것이 정상이라 알리지 않음(아래에서 다시 걸 때도 없으면 알림)
+                Hook(false);
                 // 모드 진입(CSModernMod)을 안 거치는 모드: 게임 설정 화면이 아직 없으면 첫 화면 뒤 다시 걺
                 if (gameOptions == null && LoadingManager.exists)
                 {
@@ -62,12 +63,14 @@ namespace CSModernUX
             Create();
         }
 
-        public static void Hook()
+        public static void Hook() => Hook(true);
+
+        static void Hook(bool warn)
         {
             var found = UIView.library?.Get("OptionsPanel"); // Get<UIPanel> 은 시작 · 불러오기마다 null(로그 1.2.0) — 게임은 이 패널을 Get<OptionsMainPanel> 로 찾음, 뿌리 컴포넌트를 그대로 받음
             if (found == null)
             {
-                CSModernLog.Warn("게임 설정 화면(OptionsPanel)을 찾지 못함");
+                if (warn) CSModernLog.Warn("게임 설정 화면(OptionsPanel)을 찾지 못함");
                 return;
             }
             if (found == gameOptions) return;
